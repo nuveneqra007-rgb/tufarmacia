@@ -1,0 +1,290 @@
+/* ==========================================================================
+   Contact.module.css — Atención Farmacéutica Editorial (tokens puros)
+   ========================================================================== */
+
+.pageHeader {
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: var(--space-6);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--accent-dark);
+  margin-bottom: var(--space-2);
+}
+
+.pageTitle {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  color: var(--ink-primary);
+}
+.pageTitle em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--accent-dark);
+}
+
+.headerSub {
+  font-size: 0.9rem;
+  color: var(--ink-tertiary);
+  margin-top: 8px;
+  max-width: 620px;
+  line-height: 1.55;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 372px minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+  margin-bottom: var(--space-10);
+}
+
+.infoCol { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.photoCard {
+  margin: 0;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.photoCard img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+}
+.photoCaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 10px 14px;
+  background: var(--surface-well);
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink-tertiary);
+}
+
+.infoIntro { padding: var(--space-5); }
+.introHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.introIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-sm);
+  background: var(--accent-tint);
+  color: var(--accent-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.infoTitle {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+.infoDesc {
+  font-size: 0.86rem;
+  color: var(--ink-secondary);
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+.tagRow { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.infoItemsCard { padding: 0; overflow: hidden; }
+.infoItem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  transition: background 120ms ease-out;
+}
+.infoItem:not(:last-child) { border-bottom: 1px solid var(--border-subtle); }
+.infoItem:hover { background: var(--surface-canvas); }
+.infoIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.infoIconAccent { background: var(--accent-tint); color: var(--accent-dark); }
+.infoIconRx     { background: var(--status-rx-bg); color: var(--status-rx-dark); }
+.infoLabel {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--ink-tertiary);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 2px;
+}
+.infoValue {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  word-break: break-word;
+}
+
+.coverageCard {
+  padding: var(--space-5);
+  background: var(--surface-cypress);
+  color: var(--ink-on-dark);
+  border-radius: var(--r);
+  border: 1px solid var(--border-on-dark);
+}
+.coverageHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-on-dark);
+  margin-bottom: 6px;
+}
+.coverageHeader svg { color: var(--accent-tint); }
+.coverageDesc {
+  font-size: 0.82rem;
+  color: var(--ink-on-dark-muted);
+  line-height: 1.55;
+}
+
+/* ── FORMULARIO ──────────────────────────────────────────────────────────── */
+.formCard { padding: var(--space-6); }
+.formTitle {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-bottom: 4px;
+}
+.formSub {
+  font-size: 0.86rem;
+  color: var(--ink-tertiary);
+  margin-bottom: var(--space-5);
+}
+.formGrid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+
+.selectField {
+  height: 44px;
+  padding: 10px 12px;
+  line-height: 22px;
+}
+
+.messageFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.successAlert {
+  background: var(--accent-tint);
+  color: var(--accent-dark);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--r-sm);
+  padding: 12px 15px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  margin-bottom: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.formFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+.privacyNote {
+  font-size: 0.78rem;
+  color: var(--ink-tertiary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sendBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  color: var(--ink-on-accent);
+  border: 1px solid var(--accent);
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background 120ms ease-out, transform 100ms ease-out;
+  cursor: pointer;
+}
+.sendBtn:hover:not(:disabled) { background: var(--accent-dark); border-color: var(--accent-dark); }
+.sendBtn:active:not(:disabled) { transform: translateY(1px); }
+.sendBtn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+/* ── FAQ ─────────────────────────────────────────────────────────────────── */
+.faqSection {
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border-subtle);
+}
+.faqHeader { margin-bottom: var(--space-5); }
+.faqTitle {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  letter-spacing: -0.015em;
+}
+.faqGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.faqCard { padding: var(--space-5); }
+.faqQ {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  line-height: 1.35;
+  color: var(--ink-primary);
+}
+.faqA {
+  font-size: 0.83rem;
+  color: var(--ink-tertiary);
+  line-height: 1.6;
+}
+
+@media (max-width: 920px) {
+  .layout { grid-template-columns: 1fr; }
+  .faqGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .formCard { padding: var(--space-5) var(--space-4); }
+  .formGrid2 { grid-template-columns: 1fr; }
+  .faqGrid { grid-template-columns: 1fr; }
+  .sendBtn { width: 100%; }
+}

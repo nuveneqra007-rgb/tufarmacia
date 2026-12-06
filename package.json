@@ -1,0 +1,25 @@
+{
+  "name": "tufarmacia-monorepo",
+  "version": "3.0.0",
+  "private": true,
+  "description": "TuFarmacia — Sistema Integral de Farmacia Clínica (Tienda Paciente B2C + ERP/POS Farmacéutico B2B)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "npm --workspace=tufarmacia-frontend run dev",
+    "dev:api": "npm --workspace=tufarmacia-backend run dev",
+    "build": "npm --workspace=tufarmacia-frontend run build",
+    "lint": "npm --workspace=tufarmacia-frontend run lint",
+    "test": "node --test packages/shared/src/*.test.mjs",
+    "check:api": "node --check apps/api/src/server.js",
+    "db:migrate": "npm --workspace=tufarmacia-backend run migrate",
+    "db:seed": "npm --workspace=tufarmacia-backend run seed",
+    "verify": "npm run test && npm run check:api && npm run lint && npm run build"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

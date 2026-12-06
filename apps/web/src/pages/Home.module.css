@@ -1,0 +1,578 @@
+/* ── HERO EDITORIAL ASIMÉTRICO (7 / 5) ────────────────────────────────────── */
+.hero {
+  background: var(--surface-canvas);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.heroInner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-6) var(--space-12);
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.heroContent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.heroEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--accent-dark);
+  margin-bottom: var(--space-4);
+}
+.eyebrowDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.heroTitle {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 4.3vw, 3.55rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  color: var(--ink-primary);
+  margin-bottom: var(--space-4);
+}
+
+.heroItalic {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--accent);
+  letter-spacing: -0.02em;
+}
+
+.heroDesc {
+  font-size: 1rem;
+  color: var(--ink-secondary);
+  line-height: 1.62;
+  margin-bottom: var(--space-6);
+  max-width: 52ch;
+}
+
+/* Buscador clínico integrado (16px fijo evita auto-zoom en iOS) */
+.heroSearchForm {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+  background: var(--surface-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r);
+  padding: 6px;
+  transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+}
+.heroSearchForm:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.heroSearchField {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 10px;
+}
+.heroSearchIcon {
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+.heroSearchField input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 1rem;
+  color: var(--ink-primary);
+  min-height: 44px;
+}
+.heroSearchField input::placeholder {
+  color: var(--ink-muted);
+}
+
+.heroSearchBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  color: var(--ink-on-accent);
+  border: 1px solid var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 150ms var(--ease), transform 120ms var(--ease);
+}
+.heroSearchBtn:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+.heroSearchBtn:active { transform: translateY(1px); }
+
+/* Atajos terapéuticos */
+.quickRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.quickLabel {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-tertiary);
+  letter-spacing: 0.04em;
+  margin-right: 2px;
+}
+.quickChip {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-well);
+  color: var(--ink-secondary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: border-color 150ms var(--ease), background 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease);
+}
+.quickChip:hover {
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+}
+.quickChip:active { transform: translateY(1px); }
+.quickChipActive {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+
+/* Marco fotográfico arquitectónico (hairline puro, cero shadow soup) */
+.heroMediaWrap {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-card);
+}
+
+.heroMedia {
+  aspect-ratio: 4 / 3;
+  background: var(--surface-well);
+  overflow: hidden;
+}
+.heroMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+.telemetryBar {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr 1px 1fr;
+  align-items: center;
+  background: var(--surface-cypress);
+  color: var(--ink-on-dark);
+  padding: 14px var(--space-4);
+}
+.telemetryCell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0 var(--space-2);
+  min-width: 0;
+}
+.telemetryKey {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.07em;
+  color: var(--ink-on-dark-muted);
+  white-space: nowrap;
+}
+.telemetryCell strong {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-on-dark);
+  white-space: nowrap;
+}
+.telemetryDivider {
+  width: 1px;
+  height: 28px;
+  background: var(--border-on-dark);
+}
+
+/* Registro Clínico Horizontal (Hairline Index) */
+.ledgerBand {
+  background: var(--surface-well);
+  border-top: 1px solid var(--border-subtle);
+}
+.ledgerGrid {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-6);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-6);
+}
+.ledgerItem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.ledgerIndex {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent-dark);
+  padding-top: 2px;
+  flex-shrink: 0;
+}
+.ledgerTitle {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  letter-spacing: -0.015em;
+}
+.ledgerDesc {
+  font-size: 0.8rem;
+  color: var(--ink-tertiary);
+  margin-top: 2px;
+  line-height: 1.44;
+}
+
+/* ── CATÁLOGO ─────────────────────────────────────────────────────────────── */
+.sectionHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+  flex-wrap: wrap;
+}
+.sectionEyebrow {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.11em;
+  color: var(--accent-dark);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.sectionSub {
+  font-size: 0.86rem;
+  color: var(--ink-tertiary);
+  margin-top: 4px;
+}
+.catalogLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent-dark);
+  padding: 0 2px;
+  border-bottom: 1.5px solid var(--accent);
+  transition: opacity 150ms var(--ease);
+}
+.catalogLink:hover { opacity: 0.78; }
+
+.errorBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-5);
+  background: var(--status-warn-bg);
+  border: 1px solid var(--status-warn-border);
+  border-radius: var(--r-sm);
+  color: var(--status-warn);
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+.errorText {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.retryBtn {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--r-xs);
+  background: var(--surface-card);
+  border: 1px solid var(--status-warn-border);
+  color: var(--status-warn);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.retryBtn:active { transform: translateY(1px); }
+
+/* Filtros de categoría (wrap limpio sin scrollbar horizontal ni texto cortado) */
+.catTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface-well);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-sm);
+  margin-bottom: var(--space-6);
+  width: fit-content;
+  max-width: 100%;
+}
+.catTab {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: var(--r-xs);
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--ink-tertiary);
+  white-space: nowrap;
+  transition: background 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease), transform 120ms var(--ease);
+}
+.catTab:hover { color: var(--ink-primary); }
+.catTab:active { transform: translateY(1px); }
+.catTabActive {
+  background: var(--surface-card);
+  color: var(--ink-primary);
+  font-weight: 600;
+  border-color: var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+/* Skeleton Loader 1:1 con geometría de ProductCard */
+.skeletonCard {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.skeletonMedia { width: 100%; aspect-ratio: 4 / 3; }
+.skeletonLineSm { width: 45%; height: 12px; }
+.skeletonLineLg { width: 85%; height: 18px; }
+.skeletonLineMd { width: 70%; height: 14px; }
+.skeletonFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+.skeletonPrice { width: 74px; height: 22px; }
+.skeletonBtn { width: 92px; height: 38px; }
+
+.viewAllWrap {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-8);
+}
+.viewAllBtn,
+.resetBtn {
+  min-height: 44px;
+}
+
+.emptyBox {
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-lg);
+  padding: var(--space-12) var(--space-6);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.emptyIconWrap {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r-sm);
+  background: var(--surface-well);
+  color: var(--ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--space-1);
+}
+.emptyBox h3 { font-size: 1.05rem; color: var(--ink-primary); }
+.emptyBox p { font-size: 0.88rem; color: var(--ink-tertiary); max-width: 46ch; margin-bottom: var(--space-2); }
+
+/* ── BLOQUE EDITORIAL CIPRÉS PROFUNDO ─────────────────────────────────────── */
+.consultBand {
+  margin-top: var(--space-12);
+  background: var(--surface-cypress);
+  color: var(--ink-on-dark);
+  border: 1px solid var(--surface-cypress);
+  border-radius: var(--r-lg);
+  padding: var(--space-10);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.consultMain { max-width: 60ch; }
+.consultEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.11em;
+  color: var(--ink-on-dark-muted);
+  margin-bottom: var(--space-3);
+}
+.consultTitle {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: var(--ink-on-dark);
+  margin-bottom: var(--space-3);
+}
+.consultDesc {
+  font-size: 0.92rem;
+  color: var(--ink-on-dark-muted);
+  line-height: 1.58;
+}
+
+.consultAction {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.consultBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: var(--r-sm);
+  background: var(--surface-canvas);
+  color: var(--surface-cypress);
+  font-weight: 600;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  transition: background 150ms var(--ease), transform 120ms var(--ease);
+}
+.consultBtn:hover {
+  background: var(--accent-tint);
+  transform: translateY(-1px);
+}
+.consultBtn:active { transform: translateY(1px); }
+.consultFootnote {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-on-dark-muted);
+}
+
+/* ── RESPONSIVE (TABLET & MÓVIL) ──────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 960px) {
+  .heroInner {
+    grid-template-columns: 1fr;
+    padding: var(--space-8) var(--space-5);
+    gap: var(--space-8);
+  }
+  .ledgerGrid {
+    grid-template-columns: repeat(2, 1fr);
+    padding: var(--space-5);
+  }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .consultBand {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--space-6);
+    gap: var(--space-5);
+  }
+  .consultAction { align-items: flex-start; width: 100%; }
+  .consultBtn { width: 100%; }
+}
+
+@media (max-width: 768px) {
+  .quickChip,
+  .catTab,
+  .retryBtn {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 600px) {
+  .heroInner { padding: var(--space-6) var(--space-4); gap: var(--space-6); }
+  .heroSearchForm { flex-direction: column; padding: var(--space-2); }
+  .heroSearchField { padding: 0 var(--space-2); }
+  .heroSearchBtn { width: 100%; min-height: 44px; }
+  .telemetryBar { padding: var(--space-3) var(--space-2); }
+  .telemetryCell { padding: 0 6px; }
+  .telemetryKey { font-size: 0.6875rem; letter-spacing: 0.04em; }
+  .telemetryCell strong { font-size: 0.84rem; }
+  .ledgerGrid { grid-template-columns: 1fr; gap: var(--space-4); padding: var(--space-4); }
+  .catTabs { width: 100%; }
+  .catTab { flex: 1 1 auto; text-align: center; justify-content: center; }
+  .grid { grid-template-columns: 1fr; gap: var(--space-4); }
+}
+
+@media (max-width: 420px) {
+  .telemetryBar {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+  }
+  .telemetryCell {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0;
+  }
+  .telemetryDivider {
+    width: 100%;
+    height: 1px;
+  }
+}

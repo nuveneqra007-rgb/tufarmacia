@@ -1,0 +1,488 @@
+/* ==========================================================================
+   Checkout.module.css — Flujo de Despacho Clínico 3 Pasos (tokens puros)
+   ========================================================================== */
+
+.pageHeader {
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: var(--space-6);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--accent-dark);
+  margin-bottom: var(--space-2);
+}
+
+.pageTitle {
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 3vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  color: var(--ink-primary);
+}
+.pageTitle em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--accent-dark);
+}
+
+.headerSub {
+  font-size: 0.84rem;
+  color: var(--ink-tertiary);
+  margin-top: 6px;
+}
+
+/* ── INDICADOR DE PASOS ──────────────────────────────────────────────────── */
+.stepsWrap {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--space-6);
+  padding: 0 var(--space-2);
+}
+.step { display: flex; align-items: center; }
+.stepInner { display: flex; align-items: center; gap: 10px; }
+.stepNum {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.76rem;
+  color: var(--ink-tertiary);
+  background: var(--surface-card);
+  flex-shrink: 0;
+  transition: background 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
+}
+.stepActive .stepNum {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink-on-accent);
+}
+.stepDone .stepNum {
+  background: var(--surface-cypress);
+  border-color: var(--surface-cypress);
+  color: var(--ink-on-dark);
+}
+.stepLabel {
+  font-size: 0.84rem;
+  color: var(--ink-tertiary);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.stepActive .stepLabel { color: var(--ink-primary); font-weight: 700; }
+.stepDone .stepLabel   { color: var(--accent-dark); font-weight: 600; }
+.stepLine {
+  flex: 1;
+  height: 1px;
+  background: var(--border-strong);
+  margin: 0 14px;
+  min-width: 44px;
+  transition: background 200ms var(--ease);
+}
+.stepLineDone { background: var(--accent); }
+
+/* ── LAYOUT PRINCIPAL ────────────────────────────────────────────────────── */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 364px;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.formCard { padding: var(--space-6); }
+.stepTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-bottom: var(--space-5);
+  letter-spacing: -0.015em;
+}
+.stepTitle svg { color: var(--accent); }
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.selectField {
+  height: 44px;
+  padding: 10px 12px;
+  line-height: 22px;
+}
+
+/* ── CAJA VALIDACIÓN RX ──────────────────────────────────────────────────── */
+.rxBox {
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  background: var(--status-rx-bg);
+  border: 1px solid var(--status-rx-border);
+  border-radius: var(--r-sm);
+}
+.rxBoxHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: var(--space-3);
+  color: var(--status-rx-dark);
+}
+.rxBoxHeader svg { flex-shrink: 0; margin-top: 2px; }
+.rxBoxHeader strong {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.rxBoxHeader span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  margin-top: 2px;
+}
+.rxCheck {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+  cursor: pointer;
+  min-height: 36px;
+}
+.rxCheck input {
+  margin-top: 2px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--status-rx);
+  flex-shrink: 0;
+}
+
+/* ── BOTONES DE NAVEGACIÓN ───────────────────────────────────────────────── */
+.navBtns {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--space-5);
+}
+.stepBtn,
+.stepBtnNext,
+.stepBtnConfirm {
+  min-height: 44px;
+}
+.stepBtnNext { margin-left: auto; }
+.stepBtnConfirm {
+  min-width: 196px;
+  margin-left: auto;
+}
+
+/* ── MÉTODOS DE PAGO ─────────────────────────────────────────────────────── */
+.payMethods {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: var(--space-5);
+}
+.payMethod {
+  padding: 14px 16px;
+  min-height: 60px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-card);
+  text-align: left;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color 120ms ease-out, background 120ms ease-out, transform 100ms ease-out;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.payMethod:hover { border-color: var(--accent); background: var(--surface-canvas); }
+.payMethod:active { transform: translateY(1px); }
+.payMethodActive {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
+.payMethodTitle { font-weight: 600; color: var(--ink-primary); }
+.payMethodSub { font-size: 0.78rem; color: var(--ink-tertiary); margin-top: 2px; }
+
+.payMethodRadio {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.payMethodActive .payMethodRadio {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.payMethodActive .payMethodRadio::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-on-accent);
+}
+.payMethodIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-sm);
+  background: var(--surface-well);
+  color: var(--ink-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.payMethodActive .payMethodIcon {
+  background: var(--surface-card);
+  color: var(--accent-dark);
+}
+
+.sslNote {
+  font-size: 0.78rem;
+  color: var(--ink-tertiary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cashNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--status-warn-bg);
+  border: 1px solid var(--status-warn-border);
+  border-radius: var(--r-sm);
+  padding: var(--space-4);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+.cashNote svg { color: var(--status-warn); flex-shrink: 0; margin-top: 2px; }
+.cashNote strong { color: var(--ink-primary); }
+.cashNote > div > strong { display: block; margin-bottom: 3px; }
+
+.cardFields { animation: fadeUp 200ms var(--ease) both; }
+
+/* ── REVISIÓN FINAL ──────────────────────────────────────────────────────── */
+.reviewSection { display: flex; flex-direction: column; gap: var(--space-3); }
+.reviewBlock {
+  background: var(--surface-well);
+  border-radius: var(--r-sm);
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+}
+.reviewBlock h3 {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--ink-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 7px;
+}
+.reviewBlock p { font-size: 0.875rem; color: var(--ink-secondary); line-height: 1.55; }
+.reviewRxLine {
+  margin-top: 6px;
+  color: var(--status-rx-dark);
+  font-weight: 600;
+}
+.reviewItems { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.reviewItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.86rem;
+  padding: 3px 0;
+}
+.reviewItem span:last-child { font-weight: 600; color: var(--ink-primary); flex-shrink: 0; }
+
+/* ── SIDEBAR RESUMEN ─────────────────────────────────────────────────────── */
+.orderSummary { padding: var(--space-5); position: sticky; top: 88px; }
+.summaryTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-bottom: var(--space-4);
+}
+.summaryTitle svg { color: var(--accent); }
+
+.summaryItemsList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.summaryItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.84rem;
+}
+.summaryThumb {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-well);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+.summaryThumb img { width: 100%; height: 100%; object-fit: cover; }
+.summaryItemName {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.summaryItemName > span:first-child {
+  font-weight: 600;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.summaryItemQty { font-size: 0.74rem; color: var(--ink-tertiary); }
+.summaryItemPrice { font-weight: 600; color: var(--ink-primary); flex-shrink: 0; }
+.summaryRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+  margin-bottom: 8px;
+}
+.freeShipping { color: var(--accent-dark); font-weight: 700; }
+.summaryDivider { height: 1px; background: var(--border-subtle); margin: 14px 0; }
+.summaryTotal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  font-size: 1.04rem;
+  color: var(--ink-primary);
+}
+.summaryTotalAmt {
+  font-size: 1.15rem;
+  color: var(--accent-dark);
+}
+
+/* ── CONFIRMACIÓN ────────────────────────────────────────────────────────── */
+.successWrap { max-width: 580px; margin: var(--space-6) auto; }
+.successCard { text-align: center; padding: var(--space-10) var(--space-8); }
+.successIcon {
+  width: 60px;
+  height: 60px;
+  border-radius: var(--r);
+  background: var(--accent-tint);
+  color: var(--accent-dark);
+  border: 1px solid var(--accent-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto var(--space-4);
+}
+.successTitle {
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-bottom: 10px;
+  letter-spacing: -0.02em;
+}
+.successOrderId {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--surface-well);
+  border-radius: var(--r-sm);
+  padding: 6px 14px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  margin-bottom: var(--space-4);
+  border: 1px solid var(--border-subtle);
+}
+.successMsg { color: var(--ink-secondary); line-height: 1.65; margin-bottom: var(--space-5); font-size: 0.89rem; }
+.successDetails {
+  background: var(--surface-well);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-subtle);
+  padding: var(--space-3) var(--space-5);
+  margin-bottom: var(--space-6);
+  text-align: left;
+}
+.successDetailRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 9px 0;
+  font-size: 0.84rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.successDetailRow:last-child { border: none; }
+.successDetailRow span:first-child { color: var(--ink-tertiary); }
+.successDetailRow strong { font-weight: 600; color: var(--ink-primary); text-align: right; }
+.successBtns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.actionLink { min-height: 44px; }
+
+/* ── RESPONSIVE ──────────────────────────────────────────────────────────── */
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .orderSummary { position: static; }
+  .stepLabel { display: none; }
+  .stepActive .stepLabel { display: block; }
+}
+@media (max-width: 768px) {
+  .rxCheck {
+    min-height: 44px;
+    align-items: center;
+  }
+}
+@media (max-width: 540px) {
+  .stepLine {
+    min-width: 14px;
+    margin: 0 8px;
+  }
+  .formCard { padding: var(--space-5) var(--space-4); }
+  .grid2 { grid-template-columns: 1fr; }
+  .successCard { padding: var(--space-8) var(--space-5); }
+  .navBtns { flex-wrap: wrap; }
+  .stepBtn,
+  .stepBtnNext,
+  .stepBtnConfirm {
+    flex: 1 1 100%;
+    min-width: 0;
+    margin-left: 0;
+  }
+}

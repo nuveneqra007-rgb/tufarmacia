@@ -1,0 +1,261 @@
+/* ==========================================================================
+   ProductDetailModal.module.css — Ficha Técnica Clínica (tokens puros)
+   ========================================================================== */
+
+.dialog {
+  position: relative;
+  background: var(--surface-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-xl);
+  width: 100%;
+  max-width: 840px;
+  padding: var(--space-6);
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: springUp 180ms var(--ease);
+}
+
+.closeBtn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  color: var(--ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 100ms ease-out, border-color 100ms ease-out, background 100ms ease-out, transform 100ms ease-out;
+}
+.closeBtn:hover {
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
+  background: var(--surface-well);
+}
+.closeBtn:active { transform: translateY(1px); }
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.mediaCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mediaBox {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--surface-well);
+  border: 1px solid var(--border-subtle);
+}
+.mediaBox img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mediaFallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  text-align: center;
+  background: var(--surface-well);
+  color: var(--accent-dark);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.mediaPendingTag {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-tertiary);
+}
+
+.rxNotice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  background: var(--status-rx-bg);
+  border: 1px solid var(--status-rx-border);
+  color: var(--status-rx-dark);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+.rxNotice svg { flex-shrink: 0; margin-top: 2px; }
+.rxNotice strong { display: block; font-weight: 700; margin-bottom: 2px; }
+
+.expiredNotice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  background: var(--status-crit-bg);
+  border: 1px solid var(--status-crit-border);
+  color: var(--status-crit);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+.expiredNotice svg { flex-shrink: 0; margin-top: 2px; }
+.expiredNotice strong { display: block; font-weight: 700; margin-bottom: 2px; }
+
+.infoCol {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ink-tertiary);
+  margin-bottom: 6px;
+  padding-right: 48px;
+}
+.title {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+  padding-right: 48px;
+}
+.desc {
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+  margin-bottom: var(--space-4);
+}
+
+.priceRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: var(--space-4);
+}
+.price {
+  font-size: 1.42rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  letter-spacing: -0.02em;
+}
+
+.specList {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: var(--space-4);
+}
+.specRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  font-size: 0.82rem;
+}
+.specRow dt { color: var(--ink-tertiary); font-weight: 500; flex-shrink: 0; }
+.specRow dd { color: var(--ink-primary); font-weight: 600; text-align: right; }
+
+.fefoSpec {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.indications {
+  padding: 12px 14px;
+  background: var(--surface-well);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-sm);
+  margin-bottom: var(--space-4);
+}
+.indications strong {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+  margin-bottom: 4px;
+}
+.indications p {
+  font-size: 0.82rem;
+  color: var(--ink-tertiary);
+  line-height: 1.5;
+}
+
+.buyRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.qtyControl {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface-card);
+  min-height: 44px;
+}
+.qtyControl button {
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border: none;
+  color: var(--ink-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 100ms ease-out, color 100ms ease-out, transform 100ms ease-out;
+}
+.qtyControl button:hover:not(:disabled) {
+  background: var(--surface-well);
+  color: var(--accent-dark);
+}
+.qtyControl button:active:not(:disabled) { transform: translateY(1px); }
+.qtyControl button:disabled { opacity: 0.35; cursor: not-allowed; }
+.qtyControl span {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.addBtn {
+  flex: 1;
+  min-height: 44px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px) {
+  .dialog { padding: var(--space-5); }
+  .grid { grid-template-columns: 1fr; gap: var(--space-5); }
+}
+@media (max-width: 440px) {
+  .buyRow { flex-direction: column; align-items: stretch; }
+  .qtyControl { justify-content: space-between; }
+}

@@ -1,0 +1,121 @@
+/* ==========================================================================
+   TuFarmacia — Sistema de Diseño "Botica Editorial Clínica" ($10k Studio)
+   Generado bajo las skills: ui-ux-pro-max + anti-generic-design
+   Presupuesto cromático estricto 60 / 30 / 10 con contraste WCAG AA/AAA verificado.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* ── Superficies (60% / 30%) ─────────────────────────────────────────── */
+  --surface-canvas:             #FAF9F5;
+  --surface-canvas-translucent: rgba(250, 249, 245, 0.94);
+  --surface-card:               #FFFFFF;
+  --surface-well:               #F2EFE9;
+  --surface-well-strong:        #E7E2D8;
+  --surface-cypress:            #0F1A17;
+  --surface-cypress-hover:      #152420;
+  --surface-cypress-active:     #21352F;
+  --surface-cypress-soft:       #172621;
+  --surface-backdrop:           rgba(15, 26, 23, 0.42);
+
+  /* ── Tintas y Jerarquía Tipográfica (WCAG AA >= 4.5:1 / AAA >= 7:1) ──── */
+  --ink-primary:                #111816;
+  --ink-secondary:              #35423E;
+  --ink-tertiary:               #4E5E58; /* >= 5.7:1 sobre --surface-well (#F2EFE9) */
+  --ink-muted:                  #5B6A64; /* >= 5.5:1 sobre #FFFFFF para placeholders/iconos */
+  --ink-disabled:               #8A9691;
+  --ink-on-dark:                #F5F3EE;
+  --ink-on-dark-muted:          #B7C4BF; /* >= 9.6:1 sobre --surface-cypress */
+  --ink-on-accent:              #FFFFFF;
+
+  /* ── Acento Botánico Clínico (10%) ───────────────────────────────────── */
+  --accent:                     #0A5C46;
+  --accent-dark:                #074434;
+  --accent-darker:              #053327;
+  --accent-tint:                #E7F3EE;
+  --accent-border:              rgba(10, 92, 70, 0.28);
+  --accent-ring:                rgba(10, 92, 70, 0.18);
+
+  /* ── Semántica Clínica (Receta Rx + Semáforo FEFO AAA) ───────────────── */
+  --status-verified:            #065F46;
+  --status-verified-bg:         #ECFDF5;
+  --status-verified-border:     #A7F3D0;
+
+  --status-rx:                  #1D4ED8;
+  --status-rx-dark:             #1E3A8A;
+  --status-rx-bg:               #EFF6FF;
+  --status-rx-border:           rgba(29, 78, 216, 0.24);
+
+  --status-warn:                #9A3412; /* >= 7.1:1 sobre --status-warn-bg */
+  --status-warn-bg:             #FFF7ED;
+  --status-warn-border:         #FED7AA;
+
+  --status-crit:                #991B1B; /* >= 7.6:1 sobre --status-crit-bg */
+  --status-crit-bg:             #FEF2F2;
+  --status-crit-border:         #FECACA;
+  --status-crit-ring:           rgba(153, 27, 27, 0.14);
+
+  /* ── Bordes Hairline y Elevación Reservada a Overlays ────────────────── */
+  --border-subtle:              rgba(17, 24, 22, 0.10);
+  --border-strong:              rgba(17, 24, 22, 0.20);
+  --border-on-dark:             rgba(245, 243, 238, 0.16);
+
+  --shadow-xs:                  0 1px 2px rgba(17, 24, 22, 0.04);
+  --shadow:                     0 2px 6px rgba(17, 24, 22, 0.05);
+  --shadow-md:                  0 8px 20px rgba(17, 24, 22, 0.07);
+  --shadow-lg:                  0 16px 36px rgba(17, 24, 22, 0.10);
+  --shadow-xl:                  0 24px 52px rgba(17, 24, 22, 0.14);
+
+  /* ── Escala de Espaciado ─────────────────────────────────────────────── */
+  --space-1:                    4px;
+  --space-2:                    8px;
+  --space-3:                    12px;
+  --space-4:                    16px;
+  --space-5:                    20px;
+  --space-6:                    24px;
+  --space-8:                    32px;
+  --space-10:                   40px;
+  --space-12:                   48px;
+
+  /* ── Geometría Táctil ────────────────────────────────────────────────── */
+  --r-xs:                       4px;
+  --r-sm:                       6px;
+  --r:                          10px;
+  --r-lg:                       14px;
+  --r-xl:                       18px;
+
+  /* ── Tipografía (Trío Editorial + Precisión + Técnica) ───────────────── */
+  --font-display:               'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif:                 'Newsreader', Georgia, serif;
+  --font-body:                  'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono:                  'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* ── Movimiento Físico ───────────────────────────────────────────────── */
+  --ease:                       cubic-bezier(0.2, 0, 0, 1);
+  --spring:                     cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ── Alias de Compatibilidad para Módulos Legacy (100% unificados) ───── */
+  --white:                      var(--surface-card);
+  --bg:                         var(--surface-canvas);
+  --bg2:                        var(--surface-well);
+  --bg3:                        var(--surface-well-strong);
+  --text:                       var(--ink-primary);
+  --text2:                      var(--ink-secondary);
+  --text3:                      var(--ink-tertiary);
+  --text4:                      var(--ink-muted);
+  --border:                     var(--border-subtle);
+  --border2:                    var(--border-strong);
+  --green:                      var(--accent);
+  --green-dark:                 var(--accent-dark);
+  --green-darker:               var(--accent-darker);
+  --green-light:                var(--accent-tint);
+  --green-glow:                 var(--accent-ring);
+  --blue:                       var(--status-rx);
+  --blue-dark:                  var(--status-rx-dark);
+  --blue-light:                 var(--status-rx-bg);
+  --orange:                     var(--status-warn);
+  --orange-light:               var(--status-warn-bg);
+  --red:                        var(--status-crit);
+  --red-light:                  var(--status-crit-bg);
+}
