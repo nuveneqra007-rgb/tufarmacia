@@ -1,4 +1,57 @@
-# TuFarmacia — Plataforma Integral de Farmacia Clínica (B2C + ERP/POS)
+<div align="center">
+
+# TuFarmacia
+
+**Plataforma Integral de Farmacia Clínica · Tienda Paciente (B2C) + Consola ERP / POS / Inventario FEFO (B2B)**
+
+<p align="center">
+  <a href="https://tufarmacia-01.vercel.app/" target="_blank">
+    <img src="https://img.shields.io/badge/LIVE_DEMO-tufarmacia--01.vercel.app-0F3D2E?style=for-the-badge&logo=vercel&logoColor=FFFFFF" alt="Live Demo en Vercel" />
+  </a>
+  &nbsp;
+  <a href="https://tufarmacia-api.onrender.com/health" target="_blank">
+    <img src="https://img.shields.io/badge/API_STATUS-Render_v2.1.0-111827?style=for-the-badge&logo=render&logoColor=46E3B7" alt="API en Render" />
+  </a>
+  &nbsp;
+  <img src="https://img.shields.io/badge/SECURITY-RLS_%2B_CSP_A%2B_%2B_HS256-0A1F18?style=for-the-badge&logo=owasp&logoColor=34D399" alt="Seguridad Defensa en Profundidad" />
+</p>
+
+<br/>
+
+<p align="center">
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" height="34" alt="React 18" title="React 18" />
+  <img width="14" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vitejs/vitejs-original.svg" height="34" alt="Vite 5" title="Vite 5" />
+  <img width="14" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" height="34" alt="JavaScript ES2023" title="JavaScript ES2023" />
+  <img width="14" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" height="34" alt="CSS Modules" title="CSS Modules" />
+  <img width="14" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" height="34" alt="Node.js" title="Node.js" />
+  <img width="14" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/express/express-original.svg" height="34" alt="Express 4" title="Express 4" />
+  <img width="14" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg" height="34" alt="PostgreSQL" title="PostgreSQL" />
+  <img width="14" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/supabase/supabase-original.svg" height="34" alt="Supabase" title="Supabase (RLS)" />
+  <img width="14" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/chartjs/chartjs-original.svg" height="34" alt="Chart.js" title="Chart.js" />
+  <img width="14" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vercel/vercel-original.svg" height="34" alt="Vercel" title="Vercel" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/React-18-0B1310?style=flat-square&logo=react&logoColor=61DAFB" alt="React 18" />
+  <img src="https://img.shields.io/badge/Vite-5-0B1310?style=flat-square&logo=vite&logoColor=646CFF" alt="Vite 5" />
+  <img src="https://img.shields.io/badge/Node.js-Express_4-0B1310?style=flat-square&logo=node.js&logoColor=339933" alt="Node.js Express" />
+  <img src="https://img.shields.io/badge/PostgreSQL-Supabase_RLS-0B1310?style=flat-square&logo=supabase&logoColor=3ECF8E" alt="Supabase PostgreSQL" />
+  <img src="https://img.shields.io/badge/JWT-HS256_%2B_bcrypt-0B1310?style=flat-square&logo=jsonwebtokens&logoColor=FFFFFF" alt="JWT HS256" />
+  <img src="https://img.shields.io/badge/Deploy-Vercel_%2B_Render-0B1310?style=flat-square&logo=vercel&logoColor=FFFFFF" alt="Vercel + Render" />
+</p>
+
+</div>
+
+---
 
 Monorepo Full-Stack que unifica una **Botica Digital para Pacientes (B2C)**, una **Consola Operativa Farmacéutica con POS e Inventario FEFO (B2B)** y una **API REST endurecida sobre PostgreSQL (Supabase)** en una sola arquitectura de producción.
 
