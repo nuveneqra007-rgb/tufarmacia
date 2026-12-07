@@ -1,5 +1,6 @@
 const { query } = require('../config/db')
 const { generateInvoicePDF } = require('../services/pdfService')
+const { isStaffRole } = require('../middleware/auth')
 
 // GET /api/orders/:id/invoice — descarga la factura PDF de un pedido
 const downloadInvoice = async (req, res, next) => {
@@ -23,8 +24,8 @@ const downloadInvoice = async (req, res, next) => {
 
     if (!order) return res.status(404).json({ error: 'Pedido no encontrado' })
 
-    // Solo el dueño o un admin puede descargar la factura
-    if (order.user_id !== req.user.id && req.user.role !== 'admin') {
+    // Solo el dueño o personal autorizado puede descargar la factura
+    if (order.user_id !== req.user.id && !isStaffRole(req.user.role)) {
       return res.status(403).json({ error: 'Sin acceso a este pedido' })
     }
 
@@ -67,7 +68,7 @@ const previewInvoice = async (req, res, next) => {
       [id]
     )
     if (!order) return res.status(404).json({ error: 'Pedido no encontrado' })
-    if (order.user_id !== req.user.id && req.user.role !== 'admin') {
+    if (order.user_id !== req.user.id && !isStaffRole(req.user.role)) {
       return res.status(403).json({ error: 'Sin acceso' })
     }
 

@@ -690,5 +690,42 @@ CREATE INDEX IF NOT EXISTS idx_notif_user_unread  ON notifications(user_id, crea
 CREATE INDEX IF NOT EXISTS idx_batch_expiry_active ON batches(expiry_date, product_id) WHERE is_active = TRUE AND quantity > 0;
 
 -- ============================================================
+-- SEGURIDAD SUPABASE / POSTGRESQL (RLS + PRINCIPIO DE MENOR PRIVILEGIO)
+-- Bloquea cualquier lectura/escritura directa vía PostgREST (anon/authenticated)
+-- mientras la API Express (rol postgres) mantiene acceso controlado con JWT.
+-- ============================================================
+DO $$
+DECLARE
+  tbl TEXT;
+BEGIN
+  FOREACH tbl IN ARRAY ARRAY[
+    'users','refresh_tokens','categories','products','product_images','batches',
+    'discount_codes','suppliers','purchase_orders','purchase_items','shipping_zones',
+    'orders','order_items','payments','inventory_movements','stock_alerts',
+    'audit_log','notifications','reports_cache','settings','tax_rates'
+  ] LOOP
+    EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY;', tbl);
+  END LOOP;
+END $$;
+
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    REVOKE ALL ON SCHEMA public FROM anon;
+    REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon;
+    REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM anon;
+    REVOKE ALL ON ALL FUNCTIONS IN SCHEMA public FROM anon;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    REVOKE ALL ON SCHEMA public FROM authenticated;
+    REVOKE ALL ON ALL TABLES IN SCHEMA public FROM authenticated;
+    REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM authenticated;
+    REVOKE ALL ON ALL FUNCTIONS IN SCHEMA public FROM authenticated;
+    ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM authenticated;
+  END IF;
+END $$;
+
+-- ============================================================
 -- FIN — TuFarmacia Pro v3 Schema
 -- ============================================================

@@ -1,57 +1,132 @@
+const crypto = require('crypto')
 const { query, withTransaction } = require('../config/db')
 const { recordMovement } = require('./inventoryController')
+const { isStaffRole, UUID_RE } = require('../middleware/auth')
+const { isDemoUser, isDemoEmail, maskEmail, maskPhone } = require('../middleware/demoGuard')
 
 const TAX_RATE = 0.18 // ITBIS República Dominicana
+const ALLOWED_PAYMENT_METHODS = new Set(['card', 'cash', 'transfer'])
 
-// Genera número de orden legible: TF-20240315-XXXX
+// Genera número de orden criptográficamente impredecible: TF-YYYYMMDD-XXXXXX
 const generateOrderNumber = () => {
   const date = new Date().toISOString().slice(0, 10).replace(/-/g, '')
-  const rand = Math.floor(Math.random() * 9000) + 1000
-  return `TF-${date}-${rand}`
+  const hex = crypto.randomBytes(3).toString('hex').toUpperCase()
+  return `TF-${date}-${hex}`
+}
+
+const clampPagination = (pageRaw, limitRaw, maxLimit = 100) => {
+  const page = Math.max(1, parseInt(pageRaw, 10) || 1)
+  const limit = Math.min(maxLimit, Math.max(1, parseInt(limitRaw, 10) || 20))
+  return { page, limit, offset: (page - 1) * limit }
 }
 
 // ── POST /api/orders ──────────────────────────────────────────────────────────
 const createOrder = async (req, res, next) => {
   try {
     const {
-      items,           // [{ productId, quantity }]
+      items,           // [{ productId | id, quantity | qty }]
       address,         // { name, phone, address, city, sector }
       paymentMethod,   // 'card' | 'cash' | 'transfer'
       notes,
+      prescriptionRef,
     } = req.body
 
-    if (!items?.length) {
+    if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ error: 'El carrito está vacío' })
     }
-    if (!address?.address || !address?.city) {
-      return res.status(400).json({ error: 'Dirección de entrega requerida' })
+
+    const demoMode = isDemoUser(req.user)
+    const maxItems = demoMode ? 5 : 25
+    const maxQtyPerItem = demoMode ? 3 : 50
+
+    if (items.length > maxItems) {
+      return res.status(400).json({
+        error: demoMode
+          ? `Entorno demo controlado: máximo ${maxItems} líneas por pedido de prueba.`
+          : `Máximo ${maxItems} líneas por pedido.`,
+      })
     }
 
+    if (!address?.address || !address?.city) {
+      return res.status(400).json({ error: 'Dirección y ciudad de entrega requeridas' })
+    }
+
+    const safePaymentMethod = ALLOWED_PAYMENT_METHODS.has(paymentMethod) ? paymentMethod : 'card'
+
+    // Normalizar, validar enteros positivos y fusionar productId duplicados
+    const mergedMap = new Map()
+    for (const raw of items) {
+      const productId = String(raw?.productId || raw?.id || '').trim()
+      const quantity = Number(raw?.quantity ?? raw?.qty)
+      if (!UUID_RE.test(productId)) {
+        return res.status(400).json({ error: 'Identificador de producto inválido en el carrito' })
+      }
+      if (!Number.isInteger(quantity) || quantity < 1 || quantity > maxQtyPerItem) {
+        return res.status(400).json({
+          error: demoMode
+            ? `Entorno demo controlado: cantidad permitida entre 1 y ${maxQtyPerItem} unidades por producto.`
+            : `Cantidad inválida (debe ser un entero entre 1 y ${maxQtyPerItem}).`,
+        })
+      }
+      const nextQty = (mergedMap.get(productId) || 0) + quantity
+      if (nextQty > maxQtyPerItem) {
+        return res.status(400).json({ error: `Cantidad acumulada supera el máximo de ${maxQtyPerItem} unidades.` })
+      }
+      mergedMap.set(productId, nextQty)
+    }
+
+    const normalizedItems = Array.from(mergedMap.entries()).map(([productId, quantity]) => ({ productId, quantity }))
+
+    const safeName = String(address.name || req.user.name || 'Cliente').trim().slice(0, 100)
+    const safePhone = String(address.phone || '').trim().slice(0, 25)
+    const safeAddress = String(address.address || '').trim().slice(0, 300)
+    const safeCity = String(address.city || '').trim().slice(0, 100)
+    const safeSector = String(address.sector || '').trim().slice(0, 100)
+    const rxSuffix = prescriptionRef ? `Rx: ${String(prescriptionRef).trim().slice(0, 60)}` : ''
+    const safeNotes = [String(notes || '').trim().slice(0, 400), rxSuffix].filter(Boolean).join(' · ') || null
+
     const order = await withTransaction(async (client) => {
-      // 1. Obtener productos y verificar stock
-      const productIds = items.map(i => i.productId)
+      // 1. Obtener productos y verificar stock + vigencia FEFO en servidor
+      const productIds = normalizedItems.map(i => i.productId)
       const { rows: products } = await client.query(
-        `SELECT id, name, sku, price, stock, requires_prescription
+        `SELECT id, name, sku, price, stock, requires_prescription, expiry_date
          FROM products WHERE id = ANY($1) AND is_active = TRUE`,
         [productIds]
       )
 
       if (products.length !== productIds.length) {
-        throw Object.assign(new Error('Uno o más productos no disponibles'), { status: 400 })
+        throw Object.assign(new Error('Uno o más productos no están disponibles'), { status: 400 })
       }
 
       const productMap = Object.fromEntries(products.map(p => [p.id, p]))
       let subtotal = 0
       const lineItems = []
+      const todayIso = new Date().toISOString().slice(0, 10)
 
-      for (const item of items) {
+      for (const item of normalizedItems) {
         const product = productMap[item.productId]
         if (!product) {
-          throw Object.assign(new Error(`Producto no encontrado`), { status: 400 })
+          throw Object.assign(new Error('Producto no encontrado'), { status: 400 })
+        }
+        if (product.expiry_date) {
+          const expIso = new Date(product.expiry_date).toISOString().slice(0, 10)
+          if (expIso < todayIso) {
+            throw Object.assign(
+              new Error(`Lote vencido bloqueado por control FEFO: "${product.name}".`),
+              { status: 409 }
+            )
+          }
         }
         if (product.stock < item.quantity) {
           throw Object.assign(
             new Error(`Stock insuficiente para "${product.name}". Disponible: ${product.stock}`),
+            { status: 409 }
+          )
+        }
+        // En entorno demo nunca permitir agotar completamente un producto a 0
+        if (demoMode && product.stock - item.quantity < 2) {
+          throw Object.assign(
+            new Error(`Entorno demo controlado: se reserva stock mínimo para "${product.name}".`),
             { status: 409 }
           )
         }
@@ -75,12 +150,12 @@ const createOrder = async (req, res, next) => {
           generateOrderNumber(), req.user.id,
           subtotal.toFixed(2), taxAmount.toFixed(2),
           shippingAmount.toFixed(2), total.toFixed(2),
-          address.name, address.phone, address.address,
-          address.city, address.sector || '', notes || null,
+          safeName, safePhone, safeAddress,
+          safeCity, safeSector, safeNotes,
         ]
       )
 
-      // 3. Insertar order_items y descontar stock vía inventoryController (registra movimientos + alertas)
+      // 3. Insertar order_items y descontar stock vía inventoryController
       for (const li of lineItems) {
         await client.query(
           `INSERT INTO order_items
@@ -89,13 +164,13 @@ const createOrder = async (req, res, next) => {
           [newOrder.id, li.product.id, li.product.name, li.product.sku,
            li.product.price, li.quantity, li.subtotal.toFixed(2)]
         )
-        // recordMovement descuenta stock, registra movimiento y genera alertas automáticamente
         await recordMovement(client, {
           productId:   li.product.id,
           type:        'sale',
-          quantity:    -li.quantity,          // negativo = salida
+          quantity:    -li.quantity,
           referenceId: newOrder.id,
-          notes:       `Venta orden ${newOrder.order_number}`,
+          notes:       `${demoMode ? '[DEMO] ' : ''}Venta orden ${newOrder.order_number}`,
+          createdBy:   req.user.id,
         })
       }
 
@@ -103,13 +178,12 @@ const createOrder = async (req, res, next) => {
       await client.query(
         `INSERT INTO payments (order_id, method, status, amount)
          VALUES ($1, $2, 'pending', $3)`,
-        [newOrder.id, paymentMethod || 'card', total.toFixed(2)]
+        [newOrder.id, safePaymentMethod, total.toFixed(2)]
       )
 
       return newOrder
     })
 
-    // Responder con la orden + items
     const { rows: orderItems } = await query(
       `SELECT oi.*, p.emoji
        FROM order_items oi
@@ -132,11 +206,11 @@ const getMyOrders = async (req, res, next) => {
        FROM orders o
        LEFT JOIN payments pay ON pay.order_id = o.id
        WHERE o.user_id = $1
-       ORDER BY o.created_at DESC`,
+       ORDER BY o.created_at DESC
+       LIMIT 50`,
       [req.user.id]
     )
 
-    // Cargar items de cada orden
     const ordersWithItems = await Promise.all(
       orders.map(async (order) => {
         const { rows: items } = await query(
@@ -170,8 +244,7 @@ const getOrder = async (req, res, next) => {
     )
     if (!order) return res.status(404).json({ error: 'Pedido no encontrado' })
 
-    // Solo el dueño o admin puede ver la orden
-    if (order.user_id !== req.user.id && req.user.role !== 'admin') {
+    if (order.user_id !== req.user.id && !isStaffRole(req.user.role)) {
       return res.status(403).json({ error: 'Sin acceso a este pedido' })
     }
 
@@ -182,7 +255,11 @@ const getOrder = async (req, res, next) => {
       [req.params.id]
     )
 
-    res.json({ ...order, items })
+    const maskedOrder = isDemoUser(req.user) && !isDemoEmail(order.user_email)
+      ? { ...order, user_email: maskEmail(order.user_email), delivery_phone: maskPhone(order.delivery_phone) }
+      : order
+
+    res.json({ ...maskedOrder, items })
   } catch (err) {
     next(err)
   }
@@ -191,8 +268,8 @@ const getOrder = async (req, res, next) => {
 // ── GET /api/admin/orders  (admin — todos los pedidos) ────────────────────────
 const getAllOrders = async (req, res, next) => {
   try {
-    const { status, page = 1, limit = 20 } = req.query
-    const offset = (parseInt(page) - 1) * parseInt(limit)
+    const { status } = req.query
+    const { page, limit, offset } = clampPagination(req.query.page, req.query.limit, 100)
     const params = []
     let where = ''
 
@@ -201,8 +278,7 @@ const getAllOrders = async (req, res, next) => {
       where = `WHERE o.status = $1`
     }
 
-    params.push(parseInt(limit))
-    params.push(offset)
+    params.push(limit, offset)
 
     const { rows: orders } = await query(
       `SELECT o.*, u.name AS user_name, u.email AS user_email,
@@ -222,7 +298,19 @@ const getAllOrders = async (req, res, next) => {
       countParams
     )
 
-    res.json({ data: orders, total: parseInt(count), page: parseInt(page) })
+    const demoViewer = isDemoUser(req.user)
+    const safeOrders = demoViewer
+      ? orders.map(o => (isDemoEmail(o.user_email)
+        ? o
+        : {
+            ...o,
+            user_email: maskEmail(o.user_email),
+            delivery_phone: maskPhone(o.delivery_phone),
+            delivery_address: 'Dirección protegida (modo demo)',
+          }))
+      : orders
+
+    res.json({ data: safeOrders, total: parseInt(count, 10), page })
   } catch (err) {
     next(err)
   }
@@ -238,13 +326,27 @@ const updateOrderStatus = async (req, res, next) => {
       return res.status(400).json({ error: `Estado inválido. Opciones: ${validStatuses.join(', ')}` })
     }
 
+    // En modo demo admin, solo permitir cambiar estado de órdenes generadas por cuentas demo
+    if (isDemoUser(req.user)) {
+      const { rows: [ownerRow] } = await query(
+        `SELECT u.email FROM orders o JOIN users u ON u.id = o.user_id WHERE o.id = $1`,
+        [req.params.id]
+      )
+      if (!ownerRow) return res.status(404).json({ error: 'Pedido no encontrado' })
+      if (!isDemoEmail(ownerRow.email)) {
+        return res.status(403).json({
+          code: 'DEMO_SANDBOX_PROTECTED',
+          error: 'Entorno demo controlado: solo puedes cambiar el estado de pedidos de prueba demo.',
+        })
+      }
+    }
+
     const { rows: [order] } = await query(
       `UPDATE orders SET status = $1 WHERE id = $2 RETURNING *`,
       [status, req.params.id]
     )
     if (!order) return res.status(404).json({ error: 'Pedido no encontrado' })
 
-    // Si se cancela, devolver stock vía recordMovement (registra movimiento de devolución)
     if (status === 'Cancelado') {
       const { rows: items } = await query(
         `SELECT product_id, quantity FROM order_items WHERE order_id = $1`,
@@ -258,12 +360,12 @@ const updateOrderStatus = async (req, res, next) => {
             quantity:    item.quantity,
             referenceId: order.id,
             notes:       `Devolución por cancelación ${order.order_number}`,
+            createdBy:   req.user.id,
           })
         }
       })
     }
 
-    // Si se confirma, marcar pago como pagado (para efectivo/transferencia)
     if (status === 'Confirmado') {
       await query(
         `UPDATE payments SET status = 'paid', processed_at = NOW()

@@ -1,4 +1,6 @@
 const { query, withTransaction } = require('../config/db')
+const { UUID_RE } = require('../middleware/auth')
+const { isDemoUser } = require('../middleware/demoGuard')
 
 // ── Helper: registrar movimiento + actualizar stock ───────────────────────────
 // Llamado internamente desde ordersController y desde este controller
@@ -100,16 +102,21 @@ const checkStockAlert = async (client, productId, currentStock) => {
 // GET /api/admin/inventory/movements — historial de movimientos
 const getMovements = async (req, res, next) => {
   try {
-    const { productId, type, page = 1, limit = 50 } = req.query
-    const offset = (parseInt(page) - 1) * parseInt(limit)
+    const { productId, type } = req.query
+    const safePage = Math.max(1, parseInt(req.query.page, 10) || 1)
+    const safeLimit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 50))
+    const offset = (safePage - 1) * safeLimit
     const params = []
     const conds  = []
 
-    if (productId) { params.push(productId); conds.push(`m.product_id = $${params.length}`) }
-    if (type)      { params.push(type);      conds.push(`m.type = $${params.length}`) }
+    if (productId) {
+      if (!UUID_RE.test(String(productId))) return res.status(400).json({ error: 'productId inválido' })
+      params.push(productId); conds.push(`m.product_id = $${params.length}`)
+    }
+    if (type)      { params.push(String(type).slice(0, 30)); conds.push(`m.type = $${params.length}`) }
 
     const where = conds.length ? `WHERE ${conds.join(' AND ')}` : ''
-    params.push(parseInt(limit), offset)
+    params.push(safeLimit, offset)
 
     const { rows } = await query(
       `SELECT m.*, p.name AS product_name, p.sku, p.emoji,
@@ -128,7 +135,7 @@ const getMovements = async (req, res, next) => {
       `SELECT COUNT(*) FROM inventory_movements m ${where}`, countParams
     )
 
-    res.json({ data: rows, total: parseInt(count), page: parseInt(page) })
+    res.json({ data: rows, total: parseInt(count, 10), page: safePage })
   } catch (err) { next(err) }
 }
 
@@ -136,21 +143,29 @@ const getMovements = async (req, res, next) => {
 const restockProduct = async (req, res, next) => {
   try {
     const { productId, quantity, notes } = req.body
-    if (!productId || !quantity || quantity <= 0) {
-      return res.status(400).json({ error: 'productId y quantity > 0 son requeridos' })
+    const qty = parseInt(quantity, 10)
+    if (!productId || !UUID_RE.test(String(productId)) || !Number.isInteger(qty) || qty <= 0) {
+      return res.status(400).json({ error: 'productId válido y quantity > 0 son requeridos' })
+    }
+
+    const demoMode = isDemoUser(req.user)
+    if (demoMode && qty > 25) {
+      return res.status(403).json({
+        code: 'DEMO_SANDBOX_PROTECTED',
+        error: 'Entorno demo controlado: la reposición máxima por operación es de 25 unidades.',
+      })
     }
 
     const result = await withTransaction(async (client) => {
       return recordMovement(client, {
         productId,
         type: 'restock',
-        quantity: parseInt(quantity),
-        notes: notes || 'Reposición manual',
+        quantity: qty,
+        notes: `${demoMode ? '[DEMO] ' : ''}${String(notes || 'Reposición manual').slice(0, 250)}`,
         createdBy: req.user.id,
       })
     })
 
-    // Obtener producto actualizado
     const { rows: [product] } = await query(
       'SELECT id, name, sku, stock, emoji FROM products WHERE id = $1', [productId]
     )
@@ -168,21 +183,31 @@ const restockProduct = async (req, res, next) => {
 const adjustInventory = async (req, res, next) => {
   try {
     const { productId, newStock, notes } = req.body
-    if (!productId || newStock == null || newStock < 0) {
-      return res.status(400).json({ error: 'productId y newStock >= 0 son requeridos' })
+    const parsedStock = parseInt(newStock, 10)
+    if (!productId || !UUID_RE.test(String(productId)) || !Number.isInteger(parsedStock) || parsedStock < 0) {
+      return res.status(400).json({ error: 'productId válido y newStock >= 0 son requeridos' })
+    }
+
+    const demoMode = isDemoUser(req.user)
+    if (demoMode && (parsedStock < 5 || parsedStock > 300)) {
+      return res.status(403).json({
+        code: 'DEMO_SANDBOX_PROTECTED',
+        error: 'Entorno demo controlado: el stock de ajuste debe mantenerse entre 5 y 300 unidades.',
+      })
     }
 
     const result = await withTransaction(async (client) => {
       const { rows: [prod] } = await client.query(
         'SELECT stock FROM products WHERE id = $1 FOR UPDATE', [productId]
       )
-      const delta = parseInt(newStock) - prod.stock
+      if (!prod) throw Object.assign(new Error('Producto no encontrado'), { status: 404 })
+      const delta = parsedStock - prod.stock
 
       return recordMovement(client, {
         productId,
         type: 'adjustment',
         quantity: delta,
-        notes: notes || 'Ajuste de inventario',
+        notes: `${demoMode ? '[DEMO] ' : ''}${String(notes || 'Ajuste de inventario').slice(0, 250)}`,
         createdBy: req.user.id,
       })
     })

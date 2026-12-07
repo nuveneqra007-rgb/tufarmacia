@@ -1,14 +1,15 @@
 const { query } = require('../config/db')
+const { isStaffRole } = require('../middleware/auth')
 
 // GET /api/notifications — notificaciones del usuario o de admins
 const getNotifications = async (req, res, next) => {
   try {
-    const isAdmin = req.user.role === 'admin'
-    const { page = 1, limit = 20, unread_only } = req.query
-    const offset = (parseInt(page) - 1) * parseInt(limit)
+    const isAdmin = isStaffRole(req.user.role)
+    const { unread_only } = req.query
+    const safePage = Math.max(1, parseInt(req.query.page, 10) || 1)
+    const safeLimit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20))
+    const offset = (safePage - 1) * safeLimit
 
-    // Admins ven notificaciones globales (user_id IS NULL) + las suyas
-    // Usuarios ven solo las suyas
     const whereClause = isAdmin
       ? `WHERE (n.user_id IS NULL OR n.user_id = $1)`
       : `WHERE n.user_id = $1`
@@ -17,7 +18,7 @@ const getNotifications = async (req, res, next) => {
     let extra = ''
     if (unread_only === 'true') { extra = ' AND n.is_read = FALSE' }
 
-    params.push(parseInt(limit), offset)
+    params.push(safeLimit, offset)
 
     const { rows } = await query(
       `SELECT n.* FROM notifications n
@@ -41,9 +42,9 @@ const getNotifications = async (req, res, next) => {
 
     res.json({
       data: rows,
-      total: parseInt(count),
-      unread: parseInt(unread),
-      page: parseInt(page),
+      total: parseInt(count, 10),
+      unread: parseInt(unread, 10),
+      page: safePage,
     })
   } catch (err) { next(err) }
 }
@@ -65,7 +66,7 @@ const markRead = async (req, res, next) => {
 // PATCH /api/notifications/read-all
 const markAllRead = async (req, res, next) => {
   try {
-    const isAdmin = req.user.role === 'admin'
+    const isAdmin = isStaffRole(req.user.role)
     const where = isAdmin
       ? `WHERE (user_id = $1 OR user_id IS NULL) AND is_read = FALSE`
       : `WHERE user_id = $1 AND is_read = FALSE`
@@ -81,7 +82,7 @@ const markAllRead = async (req, res, next) => {
 // GET /api/notifications/unread-count — para el badge en Navbar
 const getUnreadCount = async (req, res, next) => {
   try {
-    const isAdmin = req.user.role === 'admin'
+    const isAdmin = isStaffRole(req.user.role)
     const where = isAdmin
       ? `WHERE (user_id = $1 OR user_id IS NULL) AND is_read = FALSE`
       : `WHERE user_id = $1 AND is_read = FALSE`

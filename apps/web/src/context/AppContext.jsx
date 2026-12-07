@@ -100,19 +100,28 @@ export function AppProvider({ children }) {
 
   const addProduct = useCallback(async (product) => {
     if (hasRemoteBackend) {
-      try {
-        const created = await productsApi.create(product)
-        const rawCreated = created?.data || created
-        let reconciledItem = null
-        setProducts(prev => {
-          const next = reconcileCatalogImages([...prev, rawCreated])
-          reconciledItem = next[next.length - 1]
-          return next
-        })
-        return reconciledItem || normalizeProduct(rawCreated, products)
-      } catch {
-        // Fallback local si el endpoint falla
+      const payload = {
+        sku: product.sku,
+        name: product.name,
+        description: product.desc || product.description || '',
+        category: product.cat || product.category || 'Analgésicos',
+        price: Number(product.price),
+        stock: Number(product.stock),
+        low_stock_threshold: Number(product.lowStockThreshold || 15),
+        lot_number: product.lote || product.lot_number || '',
+        expiry_date: product.expiry || product.expiry_date || null,
+        supplier: product.proveedor || product.supplier || 'Laboratorio Certificado',
+        requires_prescription: Boolean(product.requiresPrescription),
       }
+      const created = await productsApi.create(payload)
+      const rawCreated = created?.data || created
+      let reconciledItem = null
+      setProducts(prev => {
+        const next = reconcileCatalogImages([...prev, rawCreated])
+        reconciledItem = next[next.length - 1]
+        return next
+      })
+      return reconciledItem || normalizeProduct(rawCreated, products)
     }
     let createdItem = null
     setProducts(prev => {
@@ -126,22 +135,27 @@ export function AppProvider({ children }) {
 
   const updateProduct = useCallback(async (id, data) => {
     if (hasRemoteBackend) {
-      try {
-        await productsApi.update(id, data)
-      } catch {
-        // continuar con actualización de estado local
+      const payload = {
+        sku: data.sku,
+        name: data.name,
+        description: data.desc || data.description || '',
+        category: data.cat || data.category || 'Analgésicos',
+        price: Number(data.price),
+        stock: Number(data.stock),
+        low_stock_threshold: Number(data.lowStockThreshold || 15),
+        lot_number: data.lote || data.lot_number || '',
+        expiry_date: data.expiry || data.expiry_date || null,
+        supplier: data.proveedor || data.supplier || 'Laboratorio Certificado',
+        requires_prescription: Boolean(data.requiresPrescription),
       }
+      await productsApi.update(id, payload)
     }
     setProducts(prev => reconcileCatalogImages(prev.map(p => (p.id === id ? { ...p, ...data } : p))))
   }, [])
 
   const deleteProduct = useCallback(async (id) => {
     if (hasRemoteBackend) {
-      try {
-        await productsApi.delete(id)
-      } catch {
-        // continuar con actualización local
-      }
+      await productsApi.delete(id)
     }
     setProducts(prev => reconcileCatalogImages(prev.filter(p => p.id !== id)))
   }, [])
@@ -229,18 +243,21 @@ export function AppProvider({ children }) {
 
   const placeOrder = useCallback(async (orderData) => {
     if (hasRemoteBackend) {
-      try {
-        const res = await ordersApi.create(orderData)
-        const remoteOrder = normalizeOrder(res?.data || res)
-        setOrders(prev => [remoteOrder, ...prev])
-        setProducts(prev => prev.map(p => {
-          const item = orderData.items.find(i => i.id === p.id)
-          return item ? { ...p, stock: Math.max(0, p.stock - item.qty) } : p
-        }))
-        return remoteOrder
-      } catch {
-        // Continuar con registro local si falla
+      const payload = {
+        ...orderData,
+        items: (orderData.items || []).map(i => ({
+          productId: i.productId || i.id,
+          quantity: Number(i.quantity ?? i.qty ?? 1),
+        })),
       }
+      const res = await ordersApi.create(payload)
+      const remoteOrder = normalizeOrder(res?.data || res)
+      setOrders(prev => [remoteOrder, ...prev])
+      setProducts(prev => prev.map(p => {
+        const item = orderData.items.find(i => i.id === p.id)
+        return item ? { ...p, stock: Math.max(0, p.stock - item.qty) } : p
+      }))
+      return remoteOrder
     }
 
     const orderNum = `#TF-${String(Date.now()).slice(-4)}`
@@ -295,7 +312,7 @@ export function AppProvider({ children }) {
 
     const demo = DEMO_USERS.find(u => u.email === email && u.password === password)
     if (demo) {
-      const userData = { id: `demo_${demo.role}`, name: demo.name, email: demo.email, role: demo.role, joinedAt: new Date().toISOString() }
+      const userData = { id: `demo_${demo.role}`, name: demo.name, email: demo.email, role: demo.role, isDemo: true, joinedAt: new Date().toISOString() }
       localStorage.setItem('tf_user', JSON.stringify(userData))
       setUser(userData)
       return { success: true, user: userData }

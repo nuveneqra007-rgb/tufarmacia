@@ -542,21 +542,30 @@ function InventorySection() {
   }), [products, searchProd, catFilter, stockFilter])
 
   const handleSave = async (data) => {
-    if (modal === 'add') {
-      await addProduct(data)
-      showToast('Producto registrado en el catálogo', 'green')
-    } else {
-      await updateProduct(modal.id, data)
-      showToast('Producto actualizado', 'blue')
+    try {
+      if (modal === 'add') {
+        await addProduct(data)
+        showToast('Producto registrado en el catálogo', 'green')
+      } else {
+        await updateProduct(modal.id, data)
+        showToast('Producto actualizado', 'blue')
+      }
+      setModal(null)
+    } catch (err) {
+      showToast(err?.message || 'Operación protegida en modo demostración', 'orange')
     }
-    setModal(null)
   }
 
   const confirmDelete = async () => {
     if (!deleteTarget) return
-    await deleteProduct(deleteTarget.id)
-    showToast(`${deleteTarget.name} eliminado`, 'red')
-    setDeleteTarget(null)
+    try {
+      await deleteProduct(deleteTarget.id)
+      showToast(`${deleteTarget.name} eliminado`, 'red')
+      setDeleteTarget(null)
+    } catch (err) {
+      showToast(err?.message || 'Operación protegida en modo demostración', 'orange')
+      setDeleteTarget(null)
+    }
   }
 
   const getStockBadge = (p) => {
@@ -1353,6 +1362,14 @@ export default function Admin() {
         </div>
 
         <section className={styles.content} aria-label="Área operativa de consola">
+          {user?.isDemo && (
+            <div className={styles.demoNotice} role="status">
+              <IconShield size={15} />
+              <span>
+                <strong>Entorno demo controlado:</strong> vista completa de evaluación con datos PII enmascarados y protección contra cambios destructivos en el catálogo y usuarios.
+              </span>
+            </div>
+          )}
           {renderSection()}
         </section>
       </div>

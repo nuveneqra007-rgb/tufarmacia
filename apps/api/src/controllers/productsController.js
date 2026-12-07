@@ -20,7 +20,9 @@ const getProducts = async (req, res, next) => {
       in_stock, active = 'true'
     } = req.query
 
-    const offset = (parseInt(page) - 1) * parseInt(limit)
+    const safePage = Math.max(1, parseInt(page, 10) || 1)
+    const safeLimit = Math.min(100, Math.max(1, parseInt(limit, 10) || 50))
+    const offset = (safePage - 1) * safeLimit
     const params = []
     const conditions = []
 
@@ -28,11 +30,11 @@ const getProducts = async (req, res, next) => {
       conditions.push(`is_active = TRUE`)
     }
     if (search) {
-      params.push(`%${search}%`)
+      params.push(`%${String(search).slice(0, 120)}%`)
       conditions.push(`(name ILIKE $${params.length} OR sku ILIKE $${params.length} OR description ILIKE $${params.length})`)
     }
     if (category && category !== 'Todos') {
-      params.push(category)
+      params.push(String(category).slice(0, 80))
       conditions.push(`category = $${params.length}`)
     }
     if (in_stock === 'true') {
@@ -44,7 +46,7 @@ const getProducts = async (req, res, next) => {
     const sortCol = allowedSorts[sort] || 'name'
     const sortDir = order === 'desc' ? 'DESC' : 'ASC'
 
-    params.push(parseInt(limit))
+    params.push(safeLimit)
     params.push(offset)
 
     const dataQuery = `

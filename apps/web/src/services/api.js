@@ -154,14 +154,26 @@ export function reconcileCatalogImages(list) {
 export function normalizeOrder(raw) {
   if (!raw) return raw
   const addressObj = raw.address || {
-    name: raw.user_name || raw.userName || 'Cliente',
+    name: raw.delivery_name || raw.user_name || raw.userName || 'Cliente',
     phone: raw.delivery_phone || raw.phone || '',
     address: raw.delivery_address || '',
     sector: raw.delivery_sector || '',
     city: raw.delivery_city || 'Santo Domingo',
   }
+  const normalizedItems = Array.isArray(raw.items)
+    ? raw.items.map(it => ({
+        ...it,
+        id: it.id || it.product_id,
+        productId: it.productId || it.product_id || it.id,
+        name: it.name || it.product_name || 'Medicamento',
+        sku: it.sku || it.product_sku || '',
+        price: Number(it.price ?? it.price_at_sale ?? 0),
+        qty: Number(it.qty ?? it.quantity ?? 1),
+      }))
+    : []
   return {
     ...raw,
+    items: normalizedItems,
     order_number: raw.order_number || raw.id,
     date: raw.date || raw.created_at || new Date().toISOString(),
     created_at: raw.created_at || raw.date || new Date().toISOString(),
@@ -175,8 +187,8 @@ export function normalizeOrder(raw) {
     delivery_city: raw.delivery_city || addressObj.city || 'Santo Domingo',
     total: Number(raw.total || 0),
     subtotal: Number(raw.subtotal || 0),
-    tax: Number(raw.tax || 0),
-    shipping: Number(raw.shipping || 0),
+    tax: Number(raw.tax ?? raw.tax_amount ?? 0),
+    shipping: Number(raw.shipping ?? raw.shipping_amount ?? 0),
   }
 }
 

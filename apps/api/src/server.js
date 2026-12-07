@@ -11,12 +11,15 @@ const { query } = require('./config/db')
 const app  = express()
 const PORT = process.env.PORT || 4000
 
-// Confianza en proxy inverso (Render, Railway, Vercel) para rate limiting e IP real
+// Ocultar firma de Express y confiar en el primer proxy inverso (Render / Railway / Cloudflare)
+app.disable('x-powered-by')
 app.set('trust proxy', 1)
 
-if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
-  console.error('[FATAL] JWT_SECRET es obligatorio en producción.')
-  process.exit(1)
+if (process.env.NODE_ENV === 'production') {
+  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+    console.error('[FATAL] JWT_SECRET es obligatorio y debe tener al menos 32 caracteres en producción.')
+    process.exit(1)
+  }
 }
 
 const configuredOrigins = (process.env.FRONTEND_URL || '')
@@ -26,47 +29,76 @@ const configuredOrigins = (process.env.FRONTEND_URL || '')
 
 const allowedOrigins = new Set([
   ...configuredOrigins,
+  'https://tufarmacia-01.vercel.app',
   'http://localhost:3000',
   'http://localhost:5173',
   'http://localhost:5174',
 ])
 
-// ── Seguridad ─────────────────────────────────────────────────────────────────
-app.use(helmet())
+// ── Seguridad HTTP (Helmet estricto) ─────────────────────────────────────────
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'none'"],
+      frameAncestors: ["'none'"],
+      baseUri: ["'none'"],
+    },
+  },
+  hsts: {
+    maxAge: 63072000,
+    includeSubDomains: true,
+    preload: true,
+  },
+  frameguard: { action: 'deny' },
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+}))
+
+app.use((req, res, next) => {
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()')
+  next()
+})
+
 app.use(cors({
   origin: (origin, callback) => {
-    // Permitir requests sin origin (curl, Postman, Render/Railway health checks)
+    // Permitir requests sin origin (health checks de Render/Railway, curl, Postman)
     if (!origin) return callback(null, true)
     const normalized = origin.replace(/\/+$/, '')
     if (allowedOrigins.has(normalized)) return callback(null, true)
-    callback(new Error(`CORS bloqueado: ${origin}`))
+    const err = new Error('Origen no autorizado por política CORS')
+    err.status = 403
+    return callback(err)
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
+  maxAge: 86400,
 }))
 
-// ── Parsers ───────────────────────────────────────────────────────────────────
-app.use(express.json({ limit: '10mb' }))
-app.use(express.urlencoded({ extended: true }))
+// ── Parsers con límite estricto anti-DoS ─────────────────────────────────────
+app.use(express.json({ limit: '256kb' }))
+app.use(express.urlencoded({ extended: true, limit: '256kb' }))
 
 // ── Logging ───────────────────────────────────────────────────────────────────
 if (process.env.NODE_ENV !== 'test') {
   app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'))
 }
 
-// ── Health check (con ping a la DB) ──────────────────────────────────────────
+// ── Health check (sin filtrar detalles internos de error SQL en producción) ──
 app.get('/health', async (req, res) => {
   let dbStatus = 'ok'
-  try { await query('SELECT 1') }
-  catch (e) { dbStatus = 'error: ' + e.message }
+  try {
+    await query('SELECT 1')
+  } catch (e) {
+    dbStatus = process.env.NODE_ENV === 'production' ? 'degraded' : `error: ${e.message}`
+  }
 
-  res.json({
-    status: dbStatus === 'ok' ? 'ok' : 'degraded',
+  const healthy = dbStatus === 'ok'
+  res.status(healthy ? 200 : 503).json({
+    status: healthy ? 'ok' : 'degraded',
     service: 'TuFarmacia API',
-    version: '2.0.0',
+    version: '2.1.0',
     timestamp: new Date().toISOString(),
-    env: process.env.NODE_ENV,
     database: dbStatus,
   })
 })
@@ -79,22 +111,10 @@ app.use(notFound)
 app.use(errorHandler)
 
 // ── Start ─────────────────────────────────────────────────────────────────────
-app.listen(PORT, () => {
-  console.log(`
-╔══════════════════════════════════════════════╗
-║   🏥  TuFarmacia Pro v2.0 API                ║
-║   http://localhost:${PORT}                       ║
-║   Env: ${(process.env.NODE_ENV || 'development').padEnd(36)}║
-║                                              ║
-║   Endpoints:                                 ║
-║   POST /api/auth/login                       ║
-║   GET  /api/products                         ║
-║   POST /api/orders                           ║
-║   GET  /api/orders/:id/invoice   (PDF)       ║
-║   GET  /api/admin/inventory/alerts           ║
-║   GET  /health                               ║
-╚══════════════════════════════════════════════╝
-  `)
-})
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`[TuFarmacia API] v2.1.0 listening on port ${PORT} (${process.env.NODE_ENV || 'development'})`)
+  })
+}
 
 module.exports = app

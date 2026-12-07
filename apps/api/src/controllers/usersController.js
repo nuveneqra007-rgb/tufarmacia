@@ -1,11 +1,13 @@
-const bcrypt = require('bcryptjs')
 const { query } = require('../config/db')
+const { isDemoUser, isDemoEmail, maskEmail, maskPhone } = require('../middleware/demoGuard')
 
 // ── GET /api/admin/users ──────────────────────────────────────────────────────
 const getUsers = async (req, res, next) => {
   try {
-    const { search = '', page = 1, limit = 20 } = req.query
-    const offset = (parseInt(page) - 1) * parseInt(limit)
+    const search = String(req.query.search || '').slice(0, 120)
+    const safePage = Math.max(1, parseInt(req.query.page, 10) || 1)
+    const safeLimit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20))
+    const offset = (safePage - 1) * safeLimit
 
     const params = []
     let where = `WHERE u.role = 'user'`
@@ -15,8 +17,7 @@ const getUsers = async (req, res, next) => {
       where += ` AND (u.name ILIKE $${params.length} OR u.email ILIKE $${params.length})`
     }
 
-    params.push(parseInt(limit))
-    params.push(offset)
+    params.push(safeLimit, offset)
 
     const { rows } = await query(
       `SELECT u.id, u.name, u.email, u.role, u.is_active, u.phone, u.created_at,
@@ -36,7 +37,15 @@ const getUsers = async (req, res, next) => {
       `SELECT COUNT(*) FROM users u ${where}`, countParams
     )
 
-    res.json({ data: rows, total: parseInt(count), page: parseInt(page) })
+    // Protección PII automática cuando el observador usa la cuenta demo admin
+    const demoViewer = isDemoUser(req.user)
+    const safeRows = demoViewer
+      ? rows.map(u => (isDemoEmail(u.email)
+        ? u
+        : { ...u, email: maskEmail(u.email), phone: maskPhone(u.phone) }))
+      : rows
+
+    res.json({ data: safeRows, total: parseInt(count, 10), page: safePage })
   } catch (err) {
     next(err)
   }
