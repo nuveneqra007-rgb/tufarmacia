@@ -61,7 +61,7 @@ const createOrder = async (req, res, next) => {
       }
 
       const taxAmount = subtotal * TAX_RATE
-      const shippingAmount = subtotal > 500 ? 0 : 150
+      const shippingAmount = subtotal >= 500 ? 0 : 150
       const total = subtotal + taxAmount + shippingAmount
 
       // 2. Crear la orden

@@ -83,8 +83,8 @@ const checkStockAlert = async (client, productId, currentStock) => {
     [
       alertType,
       alertType === 'out_of_stock'
-        ? `⛔ Producto agotado: ${prod.name}`
-        : `⚠️ Stock bajo: ${prod.name}`,
+        ? `Producto agotado: ${prod.name}`
+        : `Stock bajo: ${prod.name}`,
       alertType === 'out_of_stock'
         ? `"${prod.name}" se ha quedado sin stock.`
         : `"${prod.name}" tiene solo ${currentStock} unidades (umbral: ${prod.low_stock_threshold}).`,

@@ -94,22 +94,32 @@ CREATE TABLE IF NOT EXISTS products (
   barcode               VARCHAR(60)  UNIQUE,
   name                  VARCHAR(200) NOT NULL,
   generic_name          VARCHAR(200),
+  active_ingredient     VARCHAR(200),
+  presentation          VARCHAR(200),
+  indications           TEXT,
+  dci_id                VARCHAR(120),
   description           TEXT,
+  category              VARCHAR(100) NOT NULL DEFAULT 'Analgésicos',
   category_id           UUID REFERENCES categories(id) ON DELETE SET NULL,
   cost_price            NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (cost_price >= 0),
-  sale_price            NUMERIC(10,2) NOT NULL CHECK (sale_price >= 0),
+  price                 NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (price >= 0),
+  sale_price            NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (sale_price >= 0),
   tax_rate_pct          NUMERIC(5,2)  NOT NULL DEFAULT 18.00,
   stock                 INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
   stock_min             INTEGER NOT NULL DEFAULT 5,
   stock_max             INTEGER NOT NULL DEFAULT 200,
   low_stock_threshold   INTEGER NOT NULL DEFAULT 15,
+  lot_number            VARCHAR(60),
+  expiry_date           DATE,
+  supplier              VARCHAR(200),
+  image_url             TEXT,
   requires_prescription BOOLEAN NOT NULL DEFAULT FALSE,
   controlled_substance  BOOLEAN NOT NULL DEFAULT FALSE,
   dosage_form           VARCHAR(60),
   strength              VARCHAR(60),
   manufacturer          VARCHAR(200),
   country_of_origin     VARCHAR(60),
-  emoji                 VARCHAR(10) DEFAULT '💊',
+  emoji                 VARCHAR(10) DEFAULT '',
   is_active             BOOLEAN NOT NULL DEFAULT TRUE,
   is_featured           BOOLEAN NOT NULL DEFAULT FALSE,
   created_by            UUID REFERENCES users(id),
@@ -118,6 +128,31 @@ CREATE TABLE IF NOT EXISTS products (
 );
 CREATE INDEX IF NOT EXISTS idx_prod_sku      ON products(sku);
 CREATE INDEX IF NOT EXISTS idx_prod_barcode  ON products(barcode);
+CREATE INDEX IF NOT EXISTS idx_prod_category ON products(category);
+
+-- Sincronizar price <-> sale_price y category <-> categories automáticamente
+CREATE OR REPLACE FUNCTION fn_sync_product_fields()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF NEW.price IS NULL OR NEW.price = 0 THEN
+    NEW.price := COALESCE(NEW.sale_price, 0);
+  END IF;
+  IF NEW.sale_price IS NULL OR NEW.sale_price = 0 THEN
+    NEW.sale_price := COALESCE(NEW.price, 0);
+  ELSIF TG_OP = 'UPDATE' AND NEW.price IS DISTINCT FROM OLD.price THEN
+    NEW.sale_price := NEW.price;
+  END IF;
+  IF NEW.category_id IS NULL AND NEW.category IS NOT NULL THEN
+    SELECT id INTO NEW.category_id FROM categories WHERE LOWER(name) = LOWER(NEW.category) LIMIT 1;
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_products_sync_fields ON products;
+CREATE TRIGGER trg_products_sync_fields
+  BEFORE INSERT OR UPDATE ON products
+  FOR EACH ROW EXECUTE FUNCTION fn_sync_product_fields();
 CREATE INDEX IF NOT EXISTS idx_prod_category ON products(category_id);
 CREATE INDEX IF NOT EXISTS idx_prod_active   ON products(is_active);
 CREATE INDEX IF NOT EXISTS idx_prod_stock    ON products(stock);
@@ -254,7 +289,7 @@ CREATE INDEX IF NOT EXISTS idx_pi_product ON purchase_items(product_id);
 -- ============================================================
 CREATE TABLE IF NOT EXISTS shipping_zones (
   id             UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  name           VARCHAR(100) NOT NULL,
+  name           VARCHAR(100) UNIQUE NOT NULL,
   provinces      TEXT[],
   cost           NUMERIC(10,2) NOT NULL DEFAULT 0,
   free_from      NUMERIC(10,2),
@@ -441,7 +476,7 @@ CREATE TABLE IF NOT EXISTS settings (
 
 CREATE TABLE IF NOT EXISTS tax_rates (
   id          UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  name        VARCHAR(60) NOT NULL,
+  name        VARCHAR(60) UNIQUE NOT NULL,
   rate_pct    NUMERIC(5,2) NOT NULL,
   description TEXT,
   is_default  BOOLEAN NOT NULL DEFAULT FALSE,
@@ -631,18 +666,18 @@ INSERT INTO settings (key, value, type, description, group_name, is_public) VALU
 ON CONFLICT (key) DO NOTHING;
 
 INSERT INTO categories (name, slug, emoji, sort_order) VALUES
-  ('Analgésicos',       'analgesicos',      '💊',  1),
-  ('Antibióticos',      'antibioticos',     '🧫',  2),
-  ('Vitaminas',         'vitaminas',        '🌿',  3),
-  ('Cuidado Personal',  'cuidado-personal', '🧴',  4),
-  ('Dermatología',      'dermatologia',     '🧼',  5),
-  ('Pediatría',         'pediatria',        '👶',  6),
-  ('Cardiología',       'cardiologia',      '❤️', 7),
-  ('Diabetes',          'diabetes',         '🩸',  8),
-  ('Respiratorio',      'respiratorio',     '🫁',  9),
-  ('Nutrición',         'nutricion',        '🥗', 10),
-  ('Equipos médicos',   'equipos-medicos',  '🩺', 11),
-  ('Genéricos',         'genericos',        '💉', 12)
+  ('Analgésicos',       'analgesicos',       'Rx',    1),
+  ('Antiinflamatorios', 'antiinflamatorios', 'AINE',  2),
+  ('Antibióticos',      'antibioticos',      'Abx',   3),
+  ('Respiratorio',      'respiratorio',      'Resp',  4),
+  ('Vitaminas',         'vitaminas',         'Vit',   5),
+  ('Dermatología',      'dermatologia',      'Derm',  6),
+  ('Gastrointestinal',  'gastrointestinal',  'GI',    7),
+  ('Cardiovascular',    'cardiovascular',    'Card',  8),
+  ('Endocrinología',    'endocrinologia',    'Endo',  9),
+  ('Pediatría',         'pediatria',         'Ped',  10),
+  ('Oftalmología',      'oftalmologia',      'Oft',  11),
+  ('Inyectables',       'inyectables',       'IV',   12)
 ON CONFLICT (slug) DO NOTHING;
 
 -- ============================================================

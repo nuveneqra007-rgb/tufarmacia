@@ -43,7 +43,11 @@ export function AppProvider({ children }) {
   const [productsError, setProductsError] = useState(null)
 
   useEffect(() => {
-    localStorage.setItem('tf_products', JSON.stringify(products))
+    try {
+      localStorage.setItem('tf_products', JSON.stringify(products))
+    } catch {
+      // ignorar si el navegador restringe cuota de almacenamiento
+    }
   }, [products])
 
   // Sincronizar si InventoryPanel actualiza el stock vía API/localStorage

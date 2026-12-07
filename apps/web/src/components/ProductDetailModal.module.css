@@ -20,6 +20,7 @@
   position: absolute;
   top: 14px;
   right: 14px;
+  z-index: 10;
   width: 44px;
   height: 44px;
   border-radius: var(--r-sm);
@@ -169,6 +170,58 @@
   flex-direction: column;
   gap: 9px;
   margin-bottom: var(--space-4);
+}
+
+.variantsBlock {
+  margin-bottom: var(--space-4);
+}
+.variantsLabel {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-tertiary);
+  margin-bottom: var(--space-2);
+}
+.variantsGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.variantChip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 44px;
+  padding: 6px 11px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-canvas);
+  color: var(--ink-primary);
+  text-align: left;
+  transition: border-color 120ms ease-out, background 120ms ease-out, color 120ms ease-out, transform 100ms ease-out;
+}
+.variantChip:hover {
+  border-color: var(--accent);
+}
+.variantChip:active {
+  transform: translateY(1px);
+}
+.variantChipActive {
+  background: var(--surface-cypress);
+  border-color: var(--surface-cypress);
+  color: var(--ink-on-dark);
+}
+.variantForm {
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.variantStrength {
+  font-size: 0.6875rem;
+  opacity: 0.78;
 }
 .specRow {
   display: flex;

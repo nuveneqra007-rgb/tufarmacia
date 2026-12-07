@@ -8,10 +8,10 @@ import {
   IconTrash,
   IconPlus,
   IconMinus,
-  IconPill,
   IconAlert,
   IconArrowRight,
   IconShield,
+  IconPill,
 } from './Icons.jsx'
 import styles from './Cart.module.css'
 
@@ -109,7 +109,7 @@ export default function Cart() {
                   {item.image ? (
                     <img src={item.image} alt={item.name} referrerPolicy="no-referrer" />
                   ) : (
-                    <IconPill size={22} />
+                    <IconPill size={18} />
                   )}
                 </div>
 

@@ -1,10 +1,12 @@
 import { useState, useMemo } from 'react'
 import { useApp } from '../context/AppContext.jsx'
 import ProductCard from '../components/ProductCard.jsx'
-import { CATEGORIES } from '../data/datos.js'
+import { CATEGORIES, DOSAGE_FORMS } from '../data/datos.js'
 import { getLotCode } from '../utils/format.js'
 import { IconSearch, IconX, IconAlert, IconRefresh } from '../components/Icons.jsx'
 import styles from './Products.module.css'
+
+const PAGE_SIZE = 24
 
 export default function Products() {
   const {
@@ -17,40 +19,49 @@ export default function Products() {
   } = useApp()
   const [search, setSearch] = useState('')
   const [activeCat, setActiveCat] = useState('Todos')
+  const [activeForm, setActiveForm] = useState('Todas')
   const [sortBy, setSortBy] = useState('default')
   const [hideOutOfStock, setHideOutOfStock] = useState(false)
   const [onlyRx, setOnlyRx] = useState(false)
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
     let list = products.filter(p => {
       const matchCat = activeCat === 'Todos' || p.cat === activeCat
+      const matchForm = activeForm === 'Todas' || p.dosageForm === activeForm
       const matchSearch =
         !q ||
         p.name.toLowerCase().includes(q) ||
         p.cat.toLowerCase().includes(q) ||
+        (p.dosageForm || '').toLowerCase().includes(q) ||
         (p.sku || '').toLowerCase().includes(q) ||
         (p.activeIngredient || '').toLowerCase().includes(q) ||
         getLotCode(p).toLowerCase().includes(q)
       const matchStock = !hideOutOfStock || p.stock > 0
       const matchRx = !onlyRx || Boolean(p.requiresPrescription)
-      return matchCat && matchSearch && matchStock && matchRx
+      return matchCat && matchForm && matchSearch && matchStock && matchRx
     })
     if (sortBy === 'price-asc') list = [...list].sort((a, b) => a.price - b.price)
     if (sortBy === 'price-desc') list = [...list].sort((a, b) => b.price - a.price)
     if (sortBy === 'name') list = [...list].sort((a, b) => a.name.localeCompare(b.name))
     if (sortBy === 'stock') list = [...list].sort((a, b) => b.stock - a.stock)
     return list
-  }, [products, search, activeCat, sortBy, hideOutOfStock, onlyRx])
+  }, [products, search, activeCat, activeForm, sortBy, hideOutOfStock, onlyRx])
 
-  const inStock = products.filter(p => p.stock > 0).length
-  const hasFilter = Boolean(search || activeCat !== 'Todos' || hideOutOfStock || onlyRx)
+  const dciCount = useMemo(() => new Set(products.map(p => p.dciId || p.name)).size, [products])
+  const inStock = useMemo(() => products.filter(p => p.stock > 0).length, [products])
+  const hasFilter = Boolean(search || activeCat !== 'Todos' || activeForm !== 'Todas' || hideOutOfStock || onlyRx)
+  const pagedProducts = filtered.slice(0, visibleCount)
+  const remainingCount = Math.max(0, filtered.length - pagedProducts.length)
 
   const resetFilters = () => {
     setSearch('')
     setActiveCat('Todos')
+    setActiveForm('Todas')
     setHideOutOfStock(false)
     setOnlyRx(false)
+    setVisibleCount(PAGE_SIZE)
   }
 
   return (
@@ -83,7 +94,7 @@ export default function Products() {
             Catálogo clínico <em>completo</em>
           </h1>
           <p className={`${styles.headerSub} tabular-nums`}>
-            {inStock} disponibles · {outOfStockProducts.length} sin existencias · trazabilidad FEFO por lote
+            {products.length.toLocaleString('es-DO')} referencias · {dciCount} principios activos (DCI) · {inStock.toLocaleString('es-DO')} disponibles
           </p>
         </div>
 
@@ -94,7 +105,7 @@ export default function Products() {
               type="search"
               placeholder="Buscar nombre, SKU o DCI..."
               value={search}
-              onChange={e => setSearch(e.target.value)}
+              onChange={e => { setSearch(e.target.value); setVisibleCount(PAGE_SIZE) }}
               autoComplete="off"
               aria-label="Buscar medicamento por nombre, SKU, lote o principio activo"
             />
@@ -102,13 +113,26 @@ export default function Products() {
               <button
                 type="button"
                 className={styles.clearBtn}
-                onClick={() => setSearch('')}
+                onClick={() => { setSearch(''); setVisibleCount(PAGE_SIZE) }}
                 aria-label="Borrar búsqueda"
               >
                 <IconX size={14} />
               </button>
             )}
           </div>
+
+          <select
+            className={styles.sortSelect}
+            value={activeForm}
+            onChange={e => { setActiveForm(e.target.value); setVisibleCount(PAGE_SIZE) }}
+            aria-label="Filtrar por forma farmacéutica"
+          >
+            {DOSAGE_FORMS.map(form => (
+              <option key={form} value={form}>
+                {form === 'Todas' ? 'Todas las formas' : form}
+              </option>
+            ))}
+          </select>
 
           <select
             className={styles.sortSelect}
@@ -136,7 +160,7 @@ export default function Products() {
                 type="button"
                 aria-pressed={isActive}
                 className={`${styles.catTab} ${isActive ? styles.active : ''}`}
-                onClick={() => setActiveCat(cat)}
+                onClick={() => { setActiveCat(cat); setVisibleCount(PAGE_SIZE) }}
               >
                 <span>{cat}</span>
                 <span className={`${styles.catCount} mono`}>{count}</span>
@@ -201,11 +225,27 @@ export default function Products() {
           ))}
         </div>
       ) : filtered.length > 0 ? (
-        <div className={styles.grid}>
-          {filtered.map((p, i) => (
-            <ProductCard key={p.id} product={p} animDelay={i * 20} />
-          ))}
-        </div>
+        <>
+          <div className={styles.grid}>
+            {pagedProducts.map((p, i) => (
+              <ProductCard key={p.id} product={p} animDelay={(i % 12) * 16} />
+            ))}
+          </div>
+          {remainingCount > 0 && (
+            <div className={styles.loadMoreBar}>
+              <span className={`${styles.loadMoreMeta} mono`}>
+                Mostrando {pagedProducts.length} de {filtered.length.toLocaleString('es-DO')} referencias
+              </span>
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={() => setVisibleCount(c => c + PAGE_SIZE)}
+              >
+                Cargar {Math.min(PAGE_SIZE, remainingCount)} más
+              </button>
+            </div>
+          )}
+        </>
       ) : (
         <div className="card empty-state">
           <div className="empty-icon">

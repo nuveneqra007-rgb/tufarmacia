@@ -8,11 +8,11 @@ const getUsers = async (req, res, next) => {
     const offset = (parseInt(page) - 1) * parseInt(limit)
 
     const params = []
-    let where = `WHERE role = 'user'`
+    let where = `WHERE u.role = 'user'`
 
     if (search) {
       params.push(`%${search}%`)
-      where += ` AND (name ILIKE $${params.length} OR email ILIKE $${params.length})`
+      where += ` AND (u.name ILIKE $${params.length} OR u.email ILIKE $${params.length})`
     }
 
     params.push(parseInt(limit))
@@ -33,7 +33,7 @@ const getUsers = async (req, res, next) => {
 
     const countParams = search ? [`%${search}%`] : []
     const { rows: [{ count }] } = await query(
-      `SELECT COUNT(*) FROM users ${where}`, countParams
+      `SELECT COUNT(*) FROM users u ${where}`, countParams
     )
 
     res.json({ data: rows, total: parseInt(count), page: parseInt(page) })

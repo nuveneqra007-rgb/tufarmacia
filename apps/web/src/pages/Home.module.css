@@ -1,229 +1,315 @@
-/* ── HERO EDITORIAL ASIMÉTRICO (7 / 5) ────────────────────────────────────── */
+/* ── HERO BOTICA NOCTURNA CINEMATOGRÁFICA (SOLO HERO) ────────────────────── */
 .hero {
   background: var(--surface-canvas);
   border-bottom: 1px solid var(--border-subtle);
 }
 
+.heroStage {
+  position: relative;
+  background: var(--surface-cypress);
+  color: var(--ink-on-dark);
+  overflow: hidden;
+  min-height: 540px;
+  display: flex;
+}
+
+/* Carrusel fotográfico limpio de fondo (farmacéutica en 3 ángulos, cero cards/texto encima) */
+.heroBackdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.heroSlideImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 78% center;
+  opacity: 0;
+  transform: scale(1.045);
+  transition:
+    opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1400ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.heroSlideActive {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.heroScrim {
+  position: absolute;
+  inset: 0;
+  background: var(--hero-scrim-desktop);
+}
+
 .heroInner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
   max-width: 1240px;
   margin: 0 auto;
-  padding: var(--space-12) var(--space-6) var(--space-12);
-  display: grid;
-  grid-template-columns: 1.25fr 0.95fr;
-  align-items: center;
-  gap: var(--space-12);
+  padding: var(--space-12) var(--space-6) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-10);
 }
 
 .heroContent {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  max-width: 560px;
+  padding-top: var(--space-6);
   min-width: 0;
 }
 
-.heroEyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  color: var(--accent-dark);
-  margin-bottom: var(--space-4);
+/* Apertura editorial por líneas enmascaradas */
+.titleMask {
+  display: block;
+  overflow: hidden;
 }
-.eyebrowDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-  flex-shrink: 0;
+
+@keyframes heroLineReveal {
+  from {
+    transform: translateY(105%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes heroElementFade {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 .heroTitle {
-  font-family: var(--font-display);
-  font-size: clamp(2.25rem, 4.3vw, 3.55rem);
-  font-weight: 700;
-  line-height: 1.06;
-  letter-spacing: -0.035em;
-  color: var(--ink-primary);
-  margin-bottom: var(--space-4);
-}
-
-.heroItalic {
   font-family: var(--font-serif);
-  font-style: italic;
+  font-size: clamp(2.5rem, 5vw, 4.1rem);
   font-weight: 400;
-  color: var(--accent);
+  line-height: 1.05;
   letter-spacing: -0.02em;
-}
-
-.heroDesc {
-  font-size: 1rem;
-  color: var(--ink-secondary);
-  line-height: 1.62;
+  color: var(--ink-on-dark);
   margin-bottom: var(--space-6);
-  max-width: 52ch;
 }
 
-/* Buscador clínico integrado (16px fijo evita auto-zoom en iOS) */
+.titleLine1 {
+  display: block;
+  animation: heroLineReveal 720ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+}
+
+.titleLine2 {
+  display: block;
+  animation: heroLineReveal 760ms cubic-bezier(0.22, 1, 0.36, 1) 170ms both;
+}
+
+/* Cápsula de búsqueda clínica translúcida (16px fijo evita auto-zoom en iOS) */
 .heroSearchForm {
   width: 100%;
-  max-width: 560px;
+  max-width: 470px;
   display: flex;
-  align-items: stretch;
+  align-items: center;
   gap: var(--space-2);
-  background: var(--surface-card);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r);
-  padding: 6px;
-  transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+  background: var(--hero-glass);
+  border: 1px solid var(--hero-glass-border);
+  border-radius: 9999px;
+  padding: 5px 6px 5px var(--space-5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: heroElementFade 620ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
+  transition:
+    border-color 200ms var(--ease),
+    background 200ms var(--ease),
+    box-shadow 220ms var(--ease),
+    transform 180ms var(--ease);
 }
+
+.heroSearchForm:hover,
 .heroSearchForm:focus-within {
-  border-color: var(--accent);
+  border-color: var(--hero-glass-border-strong);
+  background: var(--hero-glass-hover);
   box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
-.heroSearchField {
+.heroSearchInput {
   flex: 1;
   min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-left: 10px;
-}
-.heroSearchIcon {
-  color: var(--ink-muted);
-  flex-shrink: 0;
-}
-.heroSearchField input {
-  width: 100%;
   border: none;
   outline: none;
   background: transparent;
   font-size: 1rem;
-  color: var(--ink-primary);
+  color: var(--ink-on-dark);
   min-height: 44px;
 }
-.heroSearchField input::placeholder {
-  color: var(--ink-muted);
+
+.heroSearchInput::placeholder {
+  color: var(--ink-on-dark-muted);
 }
 
 .heroSearchBtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background: var(--surface-canvas);
+  color: var(--surface-cypress);
+  border: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 0 var(--space-5);
-  border-radius: var(--r-sm);
-  background: var(--accent);
-  color: var(--ink-on-accent);
-  border: 1px solid var(--accent);
-  font-size: 0.875rem;
-  font-weight: 600;
-  white-space: nowrap;
   flex-shrink: 0;
-  transition: background 150ms var(--ease), transform 120ms var(--ease);
+  transition: background 160ms var(--ease), transform 140ms var(--ease);
 }
-.heroSearchBtn:hover {
-  background: var(--accent-dark);
-  border-color: var(--accent-dark);
-}
-.heroSearchBtn:active { transform: translateY(1px); }
 
-/* Atajos terapéuticos */
+.heroSearchBtn:hover {
+  background: var(--accent-tint);
+}
+
+.heroSearchBtn:active {
+  transform: scale(0.94);
+}
+
+/* 3 accesos rápidos sobrios */
 .quickRow {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-2);
   margin-top: var(--space-4);
+  animation: heroElementFade 580ms cubic-bezier(0.22, 1, 0.36, 1) 400ms both;
 }
-.quickLabel {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--ink-tertiary);
-  letter-spacing: 0.04em;
-  margin-right: 2px;
-}
+
 .quickChip {
-  min-height: 36px;
-  padding: 6px 12px;
-  border-radius: var(--r-xs);
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-well);
-  color: var(--ink-secondary);
-  font-size: 0.8rem;
+  min-height: 38px;
+  padding: 6px 15px;
+  border-radius: 9999px;
+  border: 1px solid var(--hero-glass-border);
+  background: transparent;
+  color: var(--ink-on-dark-muted);
+  font-size: 0.8125rem;
   font-weight: 500;
-  transition: border-color 150ms var(--ease), background 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease);
+  transition:
+    border-color 180ms var(--ease),
+    background 180ms var(--ease),
+    color 180ms var(--ease),
+    transform 140ms var(--ease);
 }
+
 .quickChip:hover {
-  border-color: var(--border-strong);
-  color: var(--ink-primary);
+  border-color: var(--ink-on-dark);
+  background: var(--surface-canvas);
+  color: var(--surface-cypress);
+  transform: translateY(-1px);
 }
-.quickChip:active { transform: translateY(1px); }
+
+.quickChip:active {
+  transform: translateY(0) scale(0.97);
+}
+
 .quickChipActive {
-  background: var(--accent-tint);
-  border-color: var(--accent);
-  color: var(--accent-dark);
+  background: var(--surface-canvas);
+  border-color: var(--surface-canvas);
+  color: var(--surface-cypress);
   font-weight: 600;
 }
 
-/* Marco fotográfico arquitectónico (hairline puro, cero shadow soup) */
-.heroMediaWrap {
+/* Franja inferior sobria + controles discretos del carrusel */
+.heroFooter {
   display: flex;
-  flex-direction: column;
-  border-radius: var(--r-lg);
-  overflow: hidden;
-  border: 1px solid var(--border-strong);
-  background: var(--surface-card);
-}
-
-.heroMedia {
-  aspect-ratio: 4 / 3;
-  background: var(--surface-well);
-  overflow: hidden;
-}
-.heroMedia img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center center;
-}
-
-.telemetryBar {
-  display: grid;
-  grid-template-columns: 1fr 1px 1fr 1px 1fr;
   align-items: center;
-  background: var(--surface-cypress);
-  color: var(--ink-on-dark);
-  padding: 14px var(--space-4);
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-on-dark);
 }
-.telemetryCell {
+
+.heroSpecs {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 0 var(--space-2);
-  min-width: 0;
-}
-.telemetryKey {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-6);
   font-family: var(--font-mono);
   font-size: 0.6875rem;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.09em;
   color: var(--ink-on-dark-muted);
-  white-space: nowrap;
 }
-.telemetryCell strong {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--ink-on-dark);
-  white-space: nowrap;
+
+.carouselControls {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
 }
-.telemetryDivider {
-  width: 1px;
-  height: 28px;
+
+.slideTrigger {
+  width: 48px;
+  min-height: 36px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.slideTrack {
+  width: 100%;
+  height: 2px;
   background: var(--border-on-dark);
+  border-radius: 2px;
+  overflow: hidden;
+  display: block;
+}
+
+@keyframes slideProgress {
+  from { width: 0%; }
+  to   { width: 100%; }
+}
+
+.slideFill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--ink-on-dark);
+}
+
+.slideFillActive {
+  animation: slideProgress 5400ms linear forwards;
+}
+
+.slideFillPaused.slideFillActive {
+  animation-play-state: paused;
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .titleLine1,
+  .titleLine2,
+  .heroSearchForm,
+  .quickRow,
+  .slideFillActive {
+    animation: none;
+  }
+  .slideFillActive {
+    width: 100%;
+  }
+  .heroSlideImg {
+    transition: opacity 250ms ease;
+    transform: none;
+  }
 }
 
 /* Registro Clínico Horizontal (Hairline Index) */
@@ -516,10 +602,15 @@
 }
 
 @media (max-width: 960px) {
+  .heroStage {
+    min-height: 480px;
+  }
   .heroInner {
-    grid-template-columns: 1fr;
-    padding: var(--space-8) var(--space-5);
+    padding: var(--space-8) var(--space-5) var(--space-5);
     gap: var(--space-8);
+  }
+  .heroContent {
+    padding-top: var(--space-4);
   }
   .ledgerGrid {
     grid-template-columns: repeat(2, 1fr);
@@ -537,42 +628,39 @@
 }
 
 @media (max-width: 768px) {
+  .heroScrim {
+    background: var(--hero-scrim-mobile);
+  }
+  .heroSlideImg {
+    object-position: 70% top;
+  }
   .quickChip,
   .catTab,
-  .retryBtn {
+  .retryBtn,
+  .slideTrigger {
     min-height: 44px;
   }
 }
 
 @media (max-width: 600px) {
-  .heroInner { padding: var(--space-6) var(--space-4); gap: var(--space-6); }
-  .heroSearchForm { flex-direction: column; padding: var(--space-2); }
-  .heroSearchField { padding: 0 var(--space-2); }
-  .heroSearchBtn { width: 100%; min-height: 44px; }
-  .telemetryBar { padding: var(--space-3) var(--space-2); }
-  .telemetryCell { padding: 0 6px; }
-  .telemetryKey { font-size: 0.6875rem; letter-spacing: 0.04em; }
-  .telemetryCell strong { font-size: 0.84rem; }
+  .heroStage {
+    min-height: 440px;
+  }
+  .heroInner {
+    padding: var(--space-6) var(--space-4) var(--space-4);
+    gap: var(--space-6);
+  }
+  .heroContent {
+    padding-top: var(--space-2);
+  }
+  .heroSearchForm {
+    padding: 4px 5px 4px var(--space-4);
+  }
+  .heroSpecs {
+    gap: var(--space-3);
+  }
   .ledgerGrid { grid-template-columns: 1fr; gap: var(--space-4); padding: var(--space-4); }
   .catTabs { width: 100%; }
   .catTab { flex: 1 1 auto; text-align: center; justify-content: center; }
   .grid { grid-template-columns: 1fr; gap: var(--space-4); }
-}
-
-@media (max-width: 420px) {
-  .telemetryBar {
-    grid-template-columns: 1fr;
-    gap: var(--space-2);
-    padding: var(--space-3) var(--space-4);
-  }
-  .telemetryCell {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0;
-  }
-  .telemetryDivider {
-    width: 100%;
-    height: 1px;
-  }
 }

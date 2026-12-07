@@ -41,7 +41,7 @@ const NORMALIZED_IMAGE_MAP = Object.entries({
   return acc
 }, {})
 
-export function resolveProductImageMeta(product, allProducts = []) {
+export function resolveProductImageMeta(product, allProducts = [], nameCounts = null) {
   const rawName = typeof product?.name === 'string' ? product.name.trim() : ''
   if (!rawName) {
     return {
@@ -53,8 +53,16 @@ export function resolveProductImageMeta(product, allProducts = []) {
 
   const normalizedTarget = normalizeProductNameKey(rawName)
 
-  // Detectar nombres duplicados o ambiguos dentro del catálogo visible
-  if (Array.isArray(allProducts) && allProducts.length > 0) {
+  // Detectar nombres duplicados en O(1) si se pasa nameCounts o fallback O(N)
+  if (nameCounts instanceof Map) {
+    if ((nameCounts.get(normalizedTarget) || 0) > 1) {
+      return {
+        image: null,
+        imageStatus: 'pending',
+        imagePendingReason: 'Nombre duplicado o ambiguo en el catálogo',
+      }
+    }
+  } else if (Array.isArray(allProducts) && allProducts.length > 0) {
     const matches = allProducts.filter(
       item => typeof item?.name === 'string' && normalizeProductNameKey(item.name) === normalizedTarget
     )
@@ -102,10 +110,10 @@ export function resolveProductImage(product, allProducts = []) {
   return resolveProductImageMeta(product, allProducts).image
 }
 
-export function normalizeProduct(raw, allProducts = []) {
+export function normalizeProduct(raw, allProducts = [], nameCounts = null) {
   if (!raw) return raw
   const cat = raw.cat || raw.category || 'Analgésicos'
-  const imageMeta = resolveProductImageMeta(raw, allProducts)
+  const imageMeta = resolveProductImageMeta(raw, allProducts, nameCounts)
   return {
     ...raw,
     id: Number(raw.id) || raw.id,
@@ -115,10 +123,16 @@ export function normalizeProduct(raw, allProducts = []) {
     desc: raw.desc || raw.description || '',
     lowStockThreshold: Number(raw.lowStockThreshold ?? raw.low_stock_threshold ?? 15),
     requiresPrescription: Boolean(raw.requiresPrescription ?? raw.requires_prescription ?? false),
-    lote: raw.lote || raw.batch_number || '',
+    lote: raw.lote || raw.lot_number || raw.batch_number || '',
     expiry: raw.expiry || raw.expiry_date || '',
     proveedor: raw.proveedor || raw.supplier || '',
     sku: raw.sku || '',
+    activeIngredient: raw.activeIngredient || raw.active_ingredient || '',
+    presentation: raw.presentation || '',
+    indications: raw.indications || '',
+    dosageForm: raw.dosageForm || raw.dosage_form || '',
+    strength: raw.strength || '',
+    dciId: raw.dciId || raw.dci_id || '',
     image: imageMeta.image,
     imageStatus: imageMeta.imageStatus,
     imagePendingReason: imageMeta.imagePendingReason,
@@ -127,7 +141,14 @@ export function normalizeProduct(raw, allProducts = []) {
 
 export function reconcileCatalogImages(list) {
   const safeList = Array.isArray(list) ? list : []
-  return safeList.map(item => normalizeProduct(item, safeList))
+  const nameCounts = new Map()
+  for (const item of safeList) {
+    if (typeof item?.name === 'string') {
+      const key = normalizeProductNameKey(item.name)
+      nameCounts.set(key, (nameCounts.get(key) || 0) + 1)
+    }
+  }
+  return safeList.map(item => normalizeProduct(item, safeList, nameCounts))
 }
 
 export function normalizeOrder(raw) {
@@ -177,27 +198,21 @@ function writeLS(key, value) {
   }
 }
 
+const CATALOG_VERSION = 'v5-real-photos-only'
+
 export function getSeededProducts() {
+  const savedVersion = readLS('tf_catalog_version', null)
   const saved = readLS('tf_products', null)
-  if (!saved) {
-    const initial = reconcileCatalogImages(initialProducts)
+
+  // Migrar automáticamente al catálogo con fotografía real verificada (sin productos sin foto)
+  if (!saved || savedVersion !== CATALOG_VERSION || !Array.isArray(saved) || saved.length === 0) {
+    const initial = reconcileCatalogImages(initialProducts).filter(p => Boolean(p.image))
     writeLS('tf_products', initial)
+    writeLS('tf_catalog_version', CATALOG_VERSION)
     return initial
   }
-  // Sincronizar plantillas clínicas y validar imágenes por nombre normalizado
-  const merged = saved.map(p => {
-    const normalizedName = normalizeProductNameKey(p?.name)
-    const template = initialProducts.find(
-      ip => normalizeProductNameKey(ip.name) === normalizedName
-    )
-    return {
-      ...template,
-      ...p,
-    }
-  })
-  const reconciled = reconcileCatalogImages(merged)
-  writeLS('tf_products', reconciled)
-  return reconciled
+
+  return reconcileCatalogImages(saved).filter(p => Boolean(p.image))
 }
 
 export function getSeededOrders() {

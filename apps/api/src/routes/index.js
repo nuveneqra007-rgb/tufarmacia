@@ -18,6 +18,14 @@ const authLimiter = rateLimit({
   standardHeaders: true, legacyHeaders: false,
 })
 
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, max: 300,
+  message: { error: 'Límite de solicitudes alcanzado. Intenta nuevamente en unos minutos.' },
+  standardHeaders: true, legacyHeaders: false,
+})
+
+router.use(apiLimiter)
+
 // AUTH
 router.post('/auth/register',         authLimiter, registerValidations, register)
 router.post('/auth/login',            authLimiter, loginValidations,    login)
@@ -25,9 +33,10 @@ router.get( '/auth/me',               authenticate, me)
 router.patch('/auth/me',              authenticate, updateMe)
 router.patch('/auth/change-password', authenticate, changePassword)
 
-// PRODUCTS (públicos)
-router.get('/products',     getProducts)
-router.get('/products/:id', getProduct)
+// PRODUCTS (públicos + stats antes de :id para evitar colisión de ruta)
+router.get('/products/stats', authenticate, requireAdmin, getProductStats)
+router.get('/products',       getProducts)
+router.get('/products/:id',   getProduct)
 
 // ORDERS (autenticado)
 router.post('/orders',                    authenticate, createOrder)
@@ -44,7 +53,6 @@ router.patch('/notifications/:id/read',    authenticate, markRead)
 
 // ADMIN — stats & dashboard
 router.get('/admin/stats',             authenticate, requireAdmin, getAdminStats)
-router.get('/products/stats',          authenticate, requireAdmin, getProductStats)
 
 // ADMIN — products CRUD
 router.post(  '/products',     authenticate, requireAdmin, productValidations, createProduct)

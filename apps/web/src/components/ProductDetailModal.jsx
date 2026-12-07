@@ -3,7 +3,7 @@ import { computeFefoStatus } from '@tufarmacia/shared'
 import { useApp } from '../context/AppContext.jsx'
 import { resolveProductImage } from '../services/api.js'
 import { formatCurrencyRD, formatDateLocal, getLotCode, getExpiryRaw } from '../utils/format.js'
-import { IconX, IconPlus, IconMinus, IconShield, IconPill, IconAlert } from './Icons.jsx'
+import { IconX, IconPlus, IconMinus, IconShield, IconAlert, IconPill } from './Icons.jsx'
 import styles from './ProductDetailModal.module.css'
 
 export default function ProductDetailModal() {
@@ -45,6 +45,11 @@ function ProductDetailContent({ p, products, setSelectedProduct, addToCart, cart
   const expiryRaw = getExpiryRaw(p)
   const fefo = computeFefoStatus(expiryRaw)
   const isExpired = fefo.status === 'expired'
+
+  // Presentaciones hermanas del mismo principio activo (Tabletas, Jarabe, Inyectable, Gotas, Crema...)
+  const siblingPresentations = p.dciId
+    ? products.filter(item => item.dciId === p.dciId).slice(0, 8)
+    : []
 
   const handleAdd = () => {
     if (outOfStock || isExpired || maxAddable === 0) return
@@ -95,10 +100,8 @@ function ProductDetailContent({ p, products, setSelectedProduct, addToCart, cart
                   onError={() => setFailedSrc(imageSrc)}
                 />
               ) : (
-                <div className={styles.mediaFallback}>
+                <div className={styles.mediaFallback} aria-hidden="true">
                   <IconPill size={36} />
-                  <span>{p.name}</span>
-                  <span className={styles.mediaPendingTag}>Imagen clínica en preparación</span>
                 </div>
               )}
             </div>
@@ -145,6 +148,33 @@ function ProductDetailContent({ p, products, setSelectedProduct, addToCart, cart
                 {outOfStock ? 'Agotado' : `${p.stock} uds. disponibles`}
               </span>
             </div>
+
+            {siblingPresentations.length > 1 && (
+              <div className={styles.variantsBlock}>
+                <div className={styles.variantsLabel}>
+                  <span>Presentaciones disponibles ({siblingPresentations.length})</span>
+                </div>
+                <div className={styles.variantsGrid} role="group" aria-label="Seleccionar forma farmacéutica">
+                  {siblingPresentations.map(variant => {
+                    const isCurrent = variant.id === p.id
+                    return (
+                      <button
+                        key={variant.id}
+                        type="button"
+                        aria-pressed={isCurrent}
+                        className={`${styles.variantChip} ${isCurrent ? styles.variantChipActive : ''}`}
+                        onClick={() => setSelectedProduct(variant)}
+                      >
+                        <span className={styles.variantForm}>{variant.dosageForm || 'Estándar'}</span>
+                        <span className={`${styles.variantStrength} mono`}>
+                          {variant.strength || variant.name}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
 
             <dl className={styles.specList}>
               <div className={styles.specRow}>

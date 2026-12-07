@@ -1,0 +1,23 @@
+# Render Blueprint — TuFarmacia API (Monorepo + Supabase PostgreSQL)
+services:
+  - type: web
+    name: tufarmacia-api
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm install
+    startCommand: npm --workspace=tufarmacia-backend run start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_SSL
+        value: "true"
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false

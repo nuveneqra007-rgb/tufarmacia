@@ -66,10 +66,8 @@ export default function ProductCard({ product, animDelay = 0 }) {
             onError={() => setFailedSrc(imageSrc)}
           />
         ) : (
-          <div className={styles.imgFallback}>
+          <div className={styles.imgFallback} aria-hidden="true">
             <IconPill size={28} />
-            <span>{product.name}</span>
-            <span className={styles.pendingLabel}>Ficha técnica sin foto</span>
           </div>
         )}
 

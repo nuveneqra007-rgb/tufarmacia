@@ -21,7 +21,6 @@ import {
   IconPlus,
   IconX,
   IconCheck,
-  IconPill,
   IconFileText,
   IconCrossBrand,
 } from '../components/Icons.jsx'
@@ -160,7 +159,7 @@ function AlertsDrawer({ open, onClose, products, onNavigate }) {
               </div>
             ) : (
               <div className={styles.alertList}>
-                {stockAlerts.map(p => (
+                {stockAlerts.slice(0, 25).map(p => (
                   <div key={p.id} className={styles.alertRow}>
                     <div className={styles.alertRowMain}>
                       <div className={styles.alertRowName}>{p.name}</div>
@@ -202,7 +201,7 @@ function AlertsDrawer({ open, onClose, products, onNavigate }) {
               </div>
             ) : (
               <div className={styles.alertList}>
-                {fefoAlerts.map(p => (
+                {fefoAlerts.slice(0, 25).map(p => (
                   <div key={p.id} className={styles.alertRow}>
                     <div className={styles.alertRowMain}>
                       <div className={styles.alertRowName}>{p.name}</div>
@@ -524,6 +523,7 @@ function InventorySection() {
   const [searchProd, setSearchProd] = useState('')
   const [catFilter, setCatFilter] = useState('Todos')
   const [stockFilter, setStockFilter] = useState('all')
+  const [visibleRows, setVisibleRows] = useState(40)
 
   const filtered = useMemo(() => products.filter(p => {
     const lot = getLotCode(p)
@@ -643,7 +643,7 @@ function InventorySection() {
               </tr>
             </thead>
             <tbody>
-              {filtered.map(p => {
+              {filtered.slice(0, visibleRows).map(p => {
                 const expiryRaw = p.expiryDate || p.expiry_date || p.expiry || null
                 const fefo = computeFefoStatus(expiryRaw)
                 const expiryColor =
@@ -660,7 +660,7 @@ function InventorySection() {
                           {p.image ? (
                             <img src={p.image} alt={p.name} referrerPolicy="no-referrer" />
                           ) : (
-                            <IconPill size={14} />
+                            <IconPackage size={16} />
                           )}
                         </div>
                         <div>
@@ -718,6 +718,16 @@ function InventorySection() {
               )}
             </tbody>
           </table>
+          {filtered.length > visibleRows && (
+            <div style={{ padding: '12px 18px', borderTop: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+              <span className="mono" style={{ fontSize: '0.76rem', color: 'var(--ink-tertiary)' }}>
+                Mostrando {visibleRows} de {filtered.length} productos
+              </span>
+              <button type="button" className="btn-ghost" onClick={() => setVisibleRows(v => v + 50)}>
+                Cargar 50 más
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </>

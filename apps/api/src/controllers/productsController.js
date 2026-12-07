@@ -51,7 +51,8 @@ const getProducts = async (req, res, next) => {
       SELECT id, sku, name, description, category, price, stock,
              low_stock_threshold, emoji, lot_number, expiry_date,
              supplier, requires_prescription, is_active, image_url,
-             created_at, updated_at
+             active_ingredient, presentation, indications, dosage_form,
+             strength, dci_id, created_at, updated_at
       FROM products
       ${where}
       ORDER BY ${sortCol} ${sortDir}

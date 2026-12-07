@@ -1,9 +1,10 @@
-# railway.toml — configuración de deploy en Railway para el backend
+# railway.toml — configuración de deploy en Railway desde la raíz del monorepo
 [build]
 builder = "NIXPACKS"
+buildCommand = "npm install"
 
 [deploy]
-startCommand = "npm start"
+startCommand = "npm --workspace=tufarmacia-backend run start"
 healthcheckPath = "/health"
 healthcheckTimeout = 30
 restartPolicyType = "ON_FAILURE"

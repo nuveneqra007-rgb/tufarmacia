@@ -18,6 +18,12 @@
   --surface-cypress-active:     #21352F;
   --surface-cypress-soft:       #172621;
   --surface-backdrop:           rgba(15, 26, 23, 0.42);
+  --hero-glass:                 rgba(245, 243, 238, 0.09);
+  --hero-glass-hover:           rgba(245, 243, 238, 0.15);
+  --hero-glass-border:          rgba(245, 243, 238, 0.34);
+  --hero-glass-border-strong:   rgba(245, 243, 238, 0.68);
+  --hero-scrim-desktop:         linear-gradient(180deg, rgba(15, 26, 23, 0) 68%, rgba(15, 26, 23, 0.72) 100%), linear-gradient(90deg, #0F1A17 0%, rgba(15, 26, 23, 0.94) 36%, rgba(15, 26, 23, 0.42) 60%, rgba(15, 26, 23, 0.04) 86%);
+  --hero-scrim-mobile:          linear-gradient(180deg, rgba(15, 26, 23, 0.78) 0%, rgba(15, 26, 23, 0.88) 58%, #0F1A17 100%);
 
   /* ── Tintas y Jerarquía Tipográfica (WCAG AA >= 4.5:1 / AAA >= 7:1) ──── */
   --ink-primary:                #111816;

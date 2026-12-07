@@ -258,6 +258,21 @@
   gap: var(--space-5);
 }
 
+.loadMoreBar {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.loadMoreMeta {
+  font-size: 0.78rem;
+  color: var(--ink-tertiary);
+}
+
 .skeletonCard {
   background: var(--surface-card);
   border: 1px solid var(--border-subtle);

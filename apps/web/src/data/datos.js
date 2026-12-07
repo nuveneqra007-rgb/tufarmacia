@@ -1,5 +1,11 @@
+import {
+  CLINICAL_CATEGORIES,
+} from '@tufarmacia/shared'
 import heroPharmacyImg from '../assets/images/hero_apothecary_flow.jpg'
 import editorialDispensaryImg from '../assets/images/editorial_dispensary_flow.jpg'
+import heroPharmacist1Img from '../assets/images/hero_pharmacist_1.jpg'
+import heroPharmacist2Img from '../assets/images/hero_pharmacist_2.jpg'
+import heroPharmacist3Img from '../assets/images/hero_pharmacist_3.jpg'
 import paracetamolImg from '../assets/images/paracetamol_tablets_box_1795402218676.jpg'
 import vitaminaCImg from '../assets/images/vitamina_c_1000mg_1795405278781.jpg'
 import amoxicilinaImg from '../assets/images/amoxicilina_500mg_box_1795405279327.jpg'
@@ -17,6 +23,20 @@ import wheyImg from '../assets/images/whey_protein_tub_1795402293350.jpg'
 
 export const HERO_IMAGE = heroPharmacyImg
 export const EDITORIAL_DISPENSARY_IMAGE = editorialDispensaryImg
+export const HERO_SLIDES = [
+  {
+    src: heroPharmacist1Img,
+    alt: 'Farmacéutica regente revisando prescripción clínica en tableta junto a estantería de botica',
+  },
+  {
+    src: heroPharmacist2Img,
+    alt: 'Farmacéutica verificando frasco ámbar y control de lote FEFO en mostrador clínico',
+  },
+  {
+    src: heroPharmacist3Img,
+    alt: 'Farmacéutica colegiada de TuFarmacia lista para orientación y despacho clínico',
+  },
+]
 
 // Mapa estricto por nombre exacto del medicamento/producto (14/14 verificados visualmente)
 export const PRODUCT_IMAGES_BY_NAME = {
@@ -47,7 +67,7 @@ export const PRODUCT_IMAGE_ALIASES = {
 
 export const PENDING_PRODUCT_IMAGES = {}
 
-export const initialProducts = [
+const flagshipProducts = [
   {
     id: 1,
     name: 'Paracetamol 500mg',
@@ -302,8 +322,53 @@ export const initialProducts = [
   },
 ]
 
-export const CATEGORIES = ['Todos', 'Analgésicos', 'Vitaminas', 'Antibióticos', 'Cuidado Personal']
-export const CAT_EMOJIS = { Analgésicos: 'Rx', Vitaminas: 'Vit', Antibióticos: 'Abx', 'Cuidado Personal': 'Derm' }
+const FLAGSHIP_META_BY_ID = {
+  1:  { dciId: 'paracetamol', dciName: 'Paracetamol', dosageForm: 'Tabletas', strength: '500 mg' },
+  2:  { dciId: 'vitamina-c', dciName: 'Vitamina C', dosageForm: 'Tabletas', strength: '1000 mg' },
+  3:  { dciId: 'amoxicilina', dciName: 'Amoxicilina', dosageForm: 'Cápsulas', strength: '500 mg' },
+  4:  { dciId: 'ibuprofeno', dciName: 'Ibuprofeno', dosageForm: 'Cápsulas', strength: '400 mg', cat: 'Antiinflamatorios' },
+  5:  { dciId: 'vitamina-d3', dciName: 'Vitamina D3', dosageForm: 'Cápsulas', strength: '2000 UI' },
+  6:  { dciId: 'shampoo-anticaspa-clinico', dciName: 'Shampoo Anticaspa Clínico', dosageForm: 'Solución Tópica', strength: '250 ml', cat: 'Dermatología' },
+  7:  { dciId: 'aspirina', dciName: 'Aspirina', dosageForm: 'Tabletas', strength: '100 mg' },
+  8:  { dciId: 'complejo-b-forte', dciName: 'Complejo B Forte', dosageForm: 'Tabletas', strength: 'B1/B6/B12' },
+  9:  { dciId: 'azitromicina', dciName: 'Azitromicina', dosageForm: 'Tabletas', strength: '500 mg' },
+  10: { dciId: 'crema-hidratante-ceramidas', dciName: 'Crema Hidratante 200ml', dosageForm: 'Crema / Gel', strength: '200 ml', cat: 'Dermatología' },
+  11: { dciId: 'omega-3', dciName: 'Omega 3', dosageForm: 'Cápsulas', strength: '1000 mg' },
+  12: { dciId: 'dipirona', dciName: 'Dipirona', dosageForm: 'Tabletas', strength: '500 mg' },
+  13: { dciId: 'loratadina', dciName: 'Loratadina', dosageForm: 'Tabletas', strength: '10 mg', cat: 'Respiratorio' },
+  14: { dciId: 'proteina-whey-clinica', dciName: 'Proteína Whey Clínica', dosageForm: 'Polvo / Sobres', strength: '1 kg' },
+}
+
+// Solo productos con fotografía real de estudio verificada (cero empaques sintéticos)
+export const initialProducts = flagshipProducts
+  .map(p => ({
+    ...p,
+    ...(FLAGSHIP_META_BY_ID[p.id] || {}),
+  }))
+  .filter(p => Boolean(p.image))
+
+const presentCategories = new Set(initialProducts.map(p => p.cat))
+export const CATEGORIES = [
+  'Todos',
+  ...CLINICAL_CATEGORIES.filter(cat => cat !== 'Todos' && presentCategories.has(cat)),
+]
+
+const presentForms = Array.from(new Set(initialProducts.map(p => p.dosageForm).filter(Boolean)))
+export const DOSAGE_FORMS = ['Todas', ...presentForms]
+export const CAT_EMOJIS = {
+  Analgésicos: 'Rx',
+  Antiinflamatorios: 'AINE',
+  Antibióticos: 'Abx',
+  Respiratorio: 'Resp',
+  Gastrointestinal: 'GI',
+  Cardiovascular: 'Cardio',
+  Endocrinología: 'Endo',
+  Vitaminas: 'Vit',
+  Dermatología: 'Derm',
+  Pediatría: 'Ped',
+  Oftalmología: 'Oft',
+  'Inyectables y Material': 'IV',
+}
 export const TAX_RATE = 0.18 // ITBIS República Dominicana
 export const FREE_SHIPPING_THRESHOLD = 500
 export const SHIPPING_FEE = 150

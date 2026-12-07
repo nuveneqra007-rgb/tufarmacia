@@ -28,10 +28,12 @@ const authenticate = async (req, res, next) => {
   }
 }
 
-// Requiere rol admin
+const STAFF_ADMIN_ROLES = new Set(['super_admin', 'admin', 'farmaceutico', 'empleado'])
+
+// Requiere rol de personal / administración
 const requireAdmin = (req, res, next) => {
-  if (req.user?.role !== 'admin') {
-    return res.status(403).json({ error: 'Acceso denegado: se requiere rol administrador' })
+  if (!STAFF_ADMIN_ROLES.has(req.user?.role)) {
+    return res.status(403).json({ error: 'Acceso denegado: se requiere rol de personal autorizado' })
   }
   next()
 }

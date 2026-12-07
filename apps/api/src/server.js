@@ -11,17 +11,34 @@ const { query } = require('./config/db')
 const app  = express()
 const PORT = process.env.PORT || 4000
 
+// Confianza en proxy inverso (Render, Railway, Vercel) para rate limiting e IP real
+app.set('trust proxy', 1)
+
+if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+  console.error('[FATAL] JWT_SECRET es obligatorio en producción.')
+  process.exit(1)
+}
+
+const configuredOrigins = (process.env.FRONTEND_URL || '')
+  .split(',')
+  .map(o => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean)
+
+const allowedOrigins = new Set([
+  ...configuredOrigins,
+  'http://localhost:3000',
+  'http://localhost:5173',
+  'http://localhost:5174',
+])
+
 // ── Seguridad ─────────────────────────────────────────────────────────────────
 app.use(helmet())
 app.use(cors({
   origin: (origin, callback) => {
-    const allowed = [
-      process.env.FRONTEND_URL || 'http://localhost:5173',
-      'http://localhost:3000',
-      'http://localhost:5174',
-    ]
-    // Permitir requests sin origin (curl, Postman, Railway health checks)
-    if (!origin || allowed.includes(origin)) return callback(null, true)
+    // Permitir requests sin origin (curl, Postman, Render/Railway health checks)
+    if (!origin) return callback(null, true)
+    const normalized = origin.replace(/\/+$/, '')
+    if (allowedOrigins.has(normalized)) return callback(null, true)
     callback(new Error(`CORS bloqueado: ${origin}`))
   },
   credentials: true,

@@ -44,6 +44,7 @@ export default function PosWorkstation({ onNavigateSection, onOpenAlertsDrawer }
   const { products, orders, user, placeOrder, showToast, TAX_RATE } = useApp()
   const [query, setQuery] = useState('')
   const [fefoFilter, setFefoFilter] = useState('all')
+  const [visibleRows, setVisibleRows] = useState(40)
   const [posItems, setPosItems] = useState([])
   const [patientName, setPatientName] = useState('')
   const [rxRef, setRxRef] = useState('')
@@ -379,7 +380,7 @@ export default function PosWorkstation({ onNavigateSection, onOpenAlertsDrawer }
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredProducts.map(p => {
+                  {filteredProducts.slice(0, visibleRows).map(p => {
                     const isExpired = p.fefo.status === 'expired'
                     const isLow = p.stock > 0 && p.stock <= (p.lowStockThreshold || 15)
                     const inTicket = posItems.find(i => i.id === p.id)?.qty || 0
@@ -437,6 +438,20 @@ export default function PosWorkstation({ onNavigateSection, onOpenAlertsDrawer }
                   })}
                 </tbody>
               </table>
+              {filteredProducts.length > visibleRows && (
+                <div style={{ padding: '12px 16px', borderTop: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                  <span className="mono" style={{ fontSize: '0.74rem', color: 'var(--ink-tertiary)' }}>
+                    Mostrando {visibleRows} de {filteredProducts.length} lotes
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.resetFilterBtn}
+                    onClick={() => setVisibleRows(v => v + 50)}
+                  >
+                    Mostrar 50 lotes más
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </section>

@@ -1,5 +1,7 @@
 /* ==========================================================================
-   Login.module.css — Acceso Editorial Split-Screen con Google Flow
+   Login.module.css — Galería Editorial Silenciosa (Opción 1)
+   50/50 limpio con carrusel fotográfico puro (farmacéutica en 3 ángulos)
+   y superficie blanca quirúrgica. Tokens puros, cero emojis, cero ruido.
    ========================================================================== */
 
 .wrap {
@@ -13,136 +15,131 @@
 
 .shell {
   width: 100%;
-  max-width: 960px;
+  max-width: 1020px;
+  min-height: 620px;
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  grid-template-columns: 1fr 1fr;
   background: var(--surface-card);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--r);
+  border-radius: var(--r-lg);
   overflow: hidden;
-  animation: fadeUp 220ms var(--ease);
+  box-shadow: var(--shadow-lg);
+  animation: fadeUp 240ms var(--ease);
 }
 
-/* ── COLUMNA EDITORIAL DEEP CYPRESS + GOOGLE FLOW ────────────────────────── */
-.editorialCol {
+/* ── MITAD IZQUIERDA: GALERÍA EDITORIAL SILENCIOSA (100% FOTOGRAFÍA) ─────── */
+.galleryCol {
+  position: relative;
   background: var(--surface-cypress);
-  color: var(--ink-on-dark);
-  padding: var(--space-8);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-6);
-}
-
-.editorialTop {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.brandBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: var(--ink-on-dark-muted);
-}
-.brandMark {
-  width: 30px;
-  height: 30px;
-  border-radius: var(--r-sm);
-  background: var(--accent);
-  color: var(--ink-on-accent);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.editorialHeadline {
-  font-family: var(--font-display);
-  font-size: 1.55rem;
-  font-weight: 600;
-  line-height: 1.24;
-  letter-spacing: -0.02em;
-  color: var(--ink-on-dark);
-}
-.editorialHeadline em {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  color: var(--accent-tint);
-}
-
-.editorialFigure {
-  margin: 0;
-  border-radius: var(--r-sm);
   overflow: hidden;
-  border: 1px solid var(--border-on-dark);
-  background: var(--surface-cypress-soft);
+  min-height: 620px;
 }
-.editorialFigure img {
+
+.galleryImg {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  height: 100%;
   object-fit: cover;
-  display: block;
-}
-.editorialFigure figcaption {
-  padding: 9px 12px;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--ink-on-dark-muted);
-  border-top: 1px solid var(--border-on-dark);
+  object-position: 76% center;
+  opacity: 0;
+  transform: translateX(28px) scale(1.03);
+  transition:
+    opacity 820ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1050ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 }
 
-.editorialList {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.galleryImgActive {
+  opacity: 1;
+  transform: translateX(0) scale(1);
 }
-.editorialList li {
-  display: flex;
+
+.galleryBottomScrim {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 96px;
+  background: linear-gradient(180deg, transparent 0%, var(--surface-cypress) 100%);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.galleryDots {
+  position: absolute;
+  bottom: var(--space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-size: 0.83rem;
-  color: var(--ink-on-dark-muted);
-}
-.editorialList svg {
-  color: var(--accent-tint);
-  flex-shrink: 0;
+  gap: var(--space-2);
+  z-index: 4;
 }
 
-/* ── COLUMNA DE FORMULARIO ───────────────────────────────────────────────── */
+.dotBtn {
+  min-width: 32px;
+  min-height: 36px;
+  padding: 0 4px;
+  background: transparent;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.dotBar {
+  display: block;
+  width: 8px;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--hero-glass-border);
+  transition: width 260ms var(--ease), background 220ms var(--ease);
+}
+
+.dotBarActive {
+  width: 24px;
+  background: var(--ink-on-dark);
+}
+
+/* ── MITAD DERECHA: AUTENTICACIÓN QUIRÚRGICA ─────────────────────────────── */
 .formCol {
-  padding: var(--space-8);
+  padding: var(--space-8) var(--space-8);
   display: flex;
   flex-direction: column;
   justify-content: center;
+  background: var(--surface-card);
 }
 
-.logoRow {
-  display: none;
+.formInner {
+  width: 100%;
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+.brandRow {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.1rem;
-  color: var(--ink-primary);
+  gap: 9px;
   margin-bottom: var(--space-5);
 }
-.logoIcon {
-  width: 32px;
-  height: 32px;
+
+.brandMark {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-xs);
   background: var(--accent);
   color: var(--ink-on-accent);
-  border-radius: var(--r-sm);
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+.brandName {
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  letter-spacing: -0.015em;
 }
 
 .tabs {
@@ -153,6 +150,7 @@
   border-radius: var(--r-sm);
   padding: 3px;
 }
+
 .tab {
   flex: 1;
   min-height: 40px;
@@ -167,6 +165,7 @@
   cursor: pointer;
 }
 .tab:active { transform: translateY(1px); }
+
 .tabActive {
   background: var(--surface-card);
   color: var(--ink-primary);
@@ -174,18 +173,20 @@
 }
 
 .title {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-size: 1.85rem;
+  font-weight: 400;
   color: var(--ink-primary);
   margin-bottom: 6px;
   letter-spacing: -0.02em;
+  line-height: 1.15;
 }
+
 .sub {
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   color: var(--ink-tertiary);
   margin-bottom: var(--space-5);
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 .alert {
@@ -238,12 +239,12 @@
   min-height: 46px;
   padding: 0 var(--space-5);
   border-radius: var(--r-sm);
-  background: var(--accent);
-  color: var(--ink-on-accent);
-  border: 1px solid var(--accent);
+  background: var(--surface-cypress);
+  color: var(--ink-on-dark);
+  border: 1px solid var(--surface-cypress);
   font-weight: 600;
-  font-size: 0.92rem;
-  transition: background 120ms ease-out, transform 100ms ease-out;
+  font-size: 0.9rem;
+  transition: background 140ms var(--ease), border-color 140ms var(--ease), transform 100ms ease-out;
   cursor: pointer;
   margin-top: 6px;
   display: flex;
@@ -251,7 +252,10 @@
   justify-content: center;
   gap: 8px;
 }
-.submitBtn:hover:not(:disabled) { background: var(--accent-dark); border-color: var(--accent-dark); }
+.submitBtn:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+}
 .submitBtn:active:not(:disabled) { transform: translateY(1px); }
 .submitBtn:disabled { opacity: 0.65; cursor: not-allowed; }
 
@@ -332,29 +336,41 @@
 .link:hover { text-decoration: underline; }
 .link:active { transform: translateY(1px); }
 
-@media (max-width: 860px) {
+@media (prefers-reduced-motion: reduce) {
+  .galleryImg {
+    transition: opacity 220ms ease;
+    transform: none;
+  }
+}
+
+@media (max-width: 880px) {
   .shell {
     grid-template-columns: 1fr;
-    max-width: 520px;
+    max-width: 500px;
+    min-height: auto;
   }
-  .editorialCol {
+  .galleryCol {
+    min-height: 240px;
+  }
+  .galleryImg {
+    object-position: 72% top;
+  }
+  .formCol {
     padding: var(--space-6);
-    gap: var(--space-4);
   }
-  .editorialList { display: none; }
-  .editorialHeadline { font-size: 1.25rem; }
-  .formCol { padding: var(--space-6); }
 }
 
 @media (max-width: 768px) {
-  .tab { min-height: 44px; }
-  .link { min-height: 44px; }
+  .tab,
+  .link,
+  .dotBtn {
+    min-height: 44px;
+  }
 }
 
 @media (max-width: 540px) {
   .wrap { padding: var(--space-4) var(--space-3); }
-  .editorialCol { display: none; }
-  .logoRow { display: flex; }
+  .galleryCol { min-height: 200px; }
   .formCol { padding: var(--space-5) var(--space-4); }
   .grid2 { grid-template-columns: 1fr; }
 }
