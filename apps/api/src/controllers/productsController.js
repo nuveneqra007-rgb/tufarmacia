@@ -1,5 +1,35 @@
 const { body, validationResult } = require('express-validator')
 const { query } = require('../config/db')
+const { isStaffRole } = require('../middleware/auth')
+
+const MAX_PUBLIC_ORDER_QTY = 10
+
+const projectProduct = (p, isStaff = false) => {
+  if (!p || isStaff) return p
+  const stockNum = Math.max(0, Number(p.stock) || 0)
+  const threshold = Number(p.low_stock_threshold ?? 15)
+  return {
+    id: p.id,
+    sku: p.sku,
+    name: p.name,
+    description: p.description,
+    category: p.category,
+    price: p.price,
+    emoji: p.emoji,
+    requires_prescription: p.requires_prescription,
+    is_active: p.is_active,
+    image_url: p.image_url,
+    active_ingredient: p.active_ingredient,
+    presentation: p.presentation,
+    indications: p.indications,
+    dosage_form: p.dosage_form,
+    strength: p.strength,
+    dci_id: p.dci_id,
+    in_stock: stockNum > 0,
+    low_stock: stockNum > 0 && stockNum <= threshold,
+    max_order_qty: Math.min(stockNum, MAX_PUBLIC_ORDER_QTY),
+  }
+}
 
 // ── Validaciones ──────────────────────────────────────────────────────────────
 const productValidations = [
@@ -41,10 +71,14 @@ const getProducts = async (req, res, next) => {
       conditions.push(`stock > 0`)
     }
 
+    const isStaff = isStaffRole(req.user?.role)
     const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : ''
     const allowedSorts = { name: 'name', price: 'price', stock: 'stock', category: 'category', created_at: 'created_at' }
     const sortCol = allowedSorts[sort] || 'name'
     const sortDir = order === 'desc' ? 'DESC' : 'ASC'
+    const orderByClause = !isStaff && sortCol === 'stock'
+      ? `(stock > 0) ${sortDir}, name ASC`
+      : `${sortCol} ${sortDir}`
 
     params.push(safeLimit)
     params.push(offset)
@@ -57,7 +91,7 @@ const getProducts = async (req, res, next) => {
              strength, dci_id, created_at, updated_at
       FROM products
       ${where}
-      ORDER BY ${sortCol} ${sortDir}
+      ORDER BY ${orderByClause}
       LIMIT $${params.length - 1} OFFSET $${params.length}
     `
 
@@ -71,10 +105,10 @@ const getProducts = async (req, res, next) => {
     ])
 
     res.json({
-      data: data.rows,
+      data: data.rows.map(row => projectProduct(row, isStaff)),
       total: parseInt(count.rows[0].count),
-      page: parseInt(page),
-      limit: parseInt(limit),
+      page: safePage,
+      limit: safeLimit,
     })
   } catch (err) {
     next(err)
@@ -84,12 +118,13 @@ const getProducts = async (req, res, next) => {
 // ── GET /api/products/:id ─────────────────────────────────────────────────────
 const getProduct = async (req, res, next) => {
   try {
+    const isStaff = isStaffRole(req.user?.role)
     const { rows } = await query(
       `SELECT * FROM products WHERE id = $1 AND is_active = TRUE`,
       [req.params.id]
     )
     if (!rows.length) return res.status(404).json({ error: 'Producto no encontrado' })
-    res.json(rows[0])
+    res.json(projectProduct(rows[0], isStaff))
   } catch (err) {
     next(err)
   }
@@ -202,5 +237,5 @@ const getProductStats = async (req, res, next) => {
 
 module.exports = {
   getProducts, getProduct, createProduct, updateProduct,
-  deleteProduct, getProductStats, productValidations,
+  deleteProduct, getProductStats, productValidations, projectProduct,
 }

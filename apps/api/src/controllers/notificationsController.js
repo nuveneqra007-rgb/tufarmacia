@@ -52,9 +52,14 @@ const getNotifications = async (req, res, next) => {
 // PATCH /api/notifications/:id/read
 const markRead = async (req, res, next) => {
   try {
+    const isAdmin = isStaffRole(req.user.role)
+    const where = isAdmin
+      ? 'WHERE id = $1 AND (user_id = $2 OR user_id IS NULL)'
+      : 'WHERE id = $1 AND user_id = $2'
+
     const { rows: [notif] } = await query(
       `UPDATE notifications SET is_read = TRUE
-       WHERE id = $1 AND (user_id = $2 OR user_id IS NULL)
+       ${where}
        RETURNING id`,
       [req.params.id, req.user.id]
     )

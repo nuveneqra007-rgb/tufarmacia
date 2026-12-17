@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useApp } from '../context/AppContext.jsx'
 import { resolveProductImage } from '../services/api.js'
+import { isProductInStock, getProductMaxOrderQty } from '../utils/authHelpers.js'
 import { IconPlus, IconMinus, IconPill } from './Icons.jsx'
 import styles from './ProductCard.module.css'
 
@@ -15,8 +16,9 @@ export default function ProductCard({ product, animDelay = 0 }) {
 
   const cartItem = cart.find(i => i.id === product.id)
   const inCart = cartItem ? cartItem.qty : 0
-  const atMax = inCart >= product.stock
-  const outOfStock = product.stock === 0
+  const maxOrderQty = getProductMaxOrderQty(product)
+  const outOfStock = !isProductInStock(product)
+  const atMax = outOfStock || inCart >= maxOrderQty
   const imageSrc = product.image || resolveProductImage(product, products)
   const showImage = Boolean(imageSrc) && failedSrc !== imageSrc
 

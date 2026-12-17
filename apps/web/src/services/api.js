@@ -114,14 +114,28 @@ export function normalizeProduct(raw, allProducts = [], nameCounts = null) {
   if (!raw) return raw
   const cat = raw.cat || raw.category || 'Analgésicos'
   const imageMeta = resolveProductImageMeta(raw, allProducts, nameCounts)
+  const hasExactStock = raw.stock !== undefined && raw.stock !== null
+  const exactStock = hasExactStock ? Number(raw.stock) : undefined
+  const threshold = Number(raw.lowStockThreshold ?? raw.low_stock_threshold ?? 15)
+  const inStock = raw.in_stock !== undefined ? Boolean(raw.in_stock) : (hasExactStock ? exactStock > 0 : false)
+  const lowStock = raw.low_stock !== undefined
+    ? Boolean(raw.low_stock)
+    : (hasExactStock ? exactStock > 0 && exactStock <= threshold : false)
+  const maxOrderQty = raw.max_order_qty !== undefined && raw.max_order_qty !== null
+    ? Math.max(0, Number(raw.max_order_qty) || 0)
+    : (hasExactStock ? Math.max(0, exactStock) : (inStock ? 10 : 0))
+
   return {
     ...raw,
     id: Number(raw.id) || raw.id,
     cat,
     price: Number(raw.price || 0),
-    stock: Number(raw.stock ?? 0),
+    ...(hasExactStock ? { stock: exactStock } : {}),
+    in_stock: inStock,
+    low_stock: lowStock,
+    max_order_qty: maxOrderQty,
     desc: raw.desc || raw.description || '',
-    lowStockThreshold: Number(raw.lowStockThreshold ?? raw.low_stock_threshold ?? 15),
+    lowStockThreshold: threshold,
     requiresPrescription: Boolean(raw.requiresPrescription ?? raw.requires_prescription ?? false),
     lote: raw.lote || raw.lot_number || raw.batch_number || '',
     expiry: raw.expiry || raw.expiry_date || '',
@@ -733,10 +747,53 @@ export const notificationsApi = {
   markAllRead:   ()          => api.patch('/notifications/read-all'),
 }
 
-// ── Invoice (PDF download URL helper) ────────────────────────────────────────
-export const getInvoiceUrl = (orderId, preview = false) => {
+// ── Invoice (descarga/previsualización PDF segura con Authorization: Bearer) ─
+export async function downloadInvoicePdf(orderId, { preview = false, orderNumber = '' } = {}) {
   const BASE = import.meta.env.VITE_API_URL || ''
-  if (!BASE) return '#'
+  if (!BASE) {
+    throw new Error('Descarga directa de PDF disponible solo con backend conectado')
+  }
+
   const token = localStorage.getItem('tf_token')
-  return `${BASE}/orders/${orderId}/invoice${preview ? '/preview' : ''}?token=${token}`
+  if (!token) {
+    throw new Error('Debes iniciar sesión para descargar la factura')
+  }
+
+  const res = await fetch(
+    `${BASE}/orders/${encodeURIComponent(orderId)}/invoice${preview ? '/preview' : ''}`,
+    {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${token}` },
+    }
+  )
+
+  if (res.status === 401) {
+    localStorage.removeItem('tf_token')
+    localStorage.removeItem('tf_user')
+    window.dispatchEvent(new Event('auth:logout'))
+  }
+
+  if (!res.ok) {
+    const errBody = await res.json().catch(() => ({}))
+    throw new ApiError(errBody.error || `No se pudo generar la factura (Error ${res.status})`, res.status)
+  }
+
+  const blob = await res.blob()
+  const url = URL.createObjectURL(blob)
+  const rawName = String(orderNumber || String(orderId).slice(0, 8)).replace(/[^a-zA-Z0-9_-]/g, '')
+  const link = document.createElement('a')
+  link.href = url
+
+  if (preview) {
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
+  } else {
+    link.download = `Factura_TuFarmacia_${rawName || 'pedido'}.pdf`
+  }
+
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+
+  setTimeout(() => URL.revokeObjectURL(url), preview ? 60000 : 10000)
 }

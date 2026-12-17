@@ -1,6 +1,6 @@
 const express    = require('express')
 const rateLimit  = require('express-rate-limit')
-const { authenticate, requireAdmin, validateUuidParam } = require('../middleware/auth')
+const { authenticate, requireAdmin, optionalAuth, validateUuidParam } = require('../middleware/auth')
 const { blockDemoMutation, isDemoUser } = require('../middleware/demoGuard')
 
 const { register, login, me, updateMe, changePassword, registerValidations, loginValidations } = require('../controllers/authController')
@@ -60,8 +60,8 @@ router.patch('/auth/change-password', authenticate, blockDemoMutation('cambiar l
 
 // PRODUCTS (públicos + stats antes de :id para evitar colisión de ruta)
 router.get('/products/stats', authenticate, requireAdmin, getProductStats)
-router.get('/products',       getProducts)
-router.get('/products/:id',   validateUuidParam('id'), getProduct)
+router.get('/products',       optionalAuth, getProducts)
+router.get('/products/:id',   optionalAuth, validateUuidParam('id'), getProduct)
 
 // ORDERS (autenticado + protección demo controlada)
 router.post('/orders',                     authenticate, writeLimiter, demoOrderLimiter, createOrder)

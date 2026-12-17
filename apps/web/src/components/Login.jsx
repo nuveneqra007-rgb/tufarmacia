@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { isStaffRole } from '@tufarmacia/shared'
 import { useApp } from '../context/AppContext.jsx'
 import { DEMO_USERS } from '../data/datos.js'
+import { validateRegistrationPassword } from '../utils/authHelpers.js'
 import {
   IconCrossBrand,
   IconAlert,
@@ -43,7 +44,12 @@ export default function Login({ mode = 'login' }) {
     const errs = {}
     if (!isLogin && !form.name.trim()) errs.name = 'Ingresa tu nombre'
     if (!form.email || !/\S+@\S+\.\S+/.test(form.email)) errs.email = 'Correo inválido'
-    if (!form.password || form.password.length < 6) errs.password = 'Mínimo 6 caracteres'
+    if (isLogin) {
+      if (!form.password) errs.password = 'Ingresa tu contraseña'
+    } else {
+      const check = validateRegistrationPassword(form.password)
+      if (!check.valid) errs.password = check.error
+    }
     setErrors(errs)
     return Object.keys(errs).length === 0
   }

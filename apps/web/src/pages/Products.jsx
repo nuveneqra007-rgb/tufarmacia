@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react'
 import { useApp } from '../context/AppContext.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { CATEGORIES, DOSAGE_FORMS } from '../data/datos.js'
+import { isProductInStock, getProductMaxOrderQty } from '../utils/authHelpers.js'
 import { IconSearch, IconX, IconAlert, IconRefresh } from '../components/Icons.jsx'
 import styles from './Products.module.css'
 
@@ -34,18 +35,24 @@ export default function Products() {
         (p.dosageForm || '').toLowerCase().includes(q) ||
         (p.sku || '').toLowerCase().includes(q) ||
         (p.activeIngredient || '').toLowerCase().includes(q)
-      const matchStock = !hideOutOfStock || p.stock > 0
+      const matchStock = !hideOutOfStock || isProductInStock(p)
       const matchRx = !onlyRx || Boolean(p.requiresPrescription)
       return matchCat && matchForm && matchSearch && matchStock && matchRx
     })
     if (sortBy === 'price-asc') list = [...list].sort((a, b) => a.price - b.price)
     if (sortBy === 'price-desc') list = [...list].sort((a, b) => b.price - a.price)
     if (sortBy === 'name') list = [...list].sort((a, b) => a.name.localeCompare(b.name))
-    if (sortBy === 'stock') list = [...list].sort((a, b) => b.stock - a.stock)
+    if (sortBy === 'stock') {
+      list = [...list].sort(
+        (a, b) =>
+          Number(isProductInStock(b)) - Number(isProductInStock(a)) ||
+          getProductMaxOrderQty(b) - getProductMaxOrderQty(a)
+      )
+    }
     return list
   }, [products, search, activeCat, activeForm, sortBy, hideOutOfStock, onlyRx])
 
-  const inStockCount = useMemo(() => products.filter(p => p.stock > 0).length, [products])
+  const inStockCount = useMemo(() => products.filter(p => isProductInStock(p)).length, [products])
   const hasFilter = Boolean(search || activeCat !== 'Todos' || activeForm !== 'Todas' || hideOutOfStock || onlyRx)
   const pagedProducts = filtered.slice(0, visibleCount)
   const remainingCount = Math.max(0, filtered.length - pagedProducts.length)

@@ -13,30 +13,20 @@ const JWT_VERIFY_OPTIONS = {
 
 const isStaffRole = (role) => STAFF_ADMIN_ROLES.has(role)
 
-// Verifica JWT en header Authorization: Bearer <token>
-// Solo admite query ?token= en descargas directas de factura PDF (/invoice)
+// Verifica JWT estrictamente en header Authorization: Bearer <token>
 const authenticate = async (req, res, next) => {
   const authHeader = req.headers.authorization
-  const allowQueryToken = req.path.includes('/invoice')
-  const queryToken = allowQueryToken ? req.query.token : null
-
-  if (!authHeader?.startsWith('Bearer ') && !queryToken) {
+  if (!authHeader?.startsWith('Bearer ')) {
     return res.status(401).json({ error: 'Token requerido' })
   }
 
-  const token = queryToken || authHeader.split(' ')[1]
+  const token = authHeader.split(' ')[1]
+  if (!token) {
+    return res.status(401).json({ error: 'Token requerido' })
+  }
+
   try {
-    let payload
-    try {
-      payload = jwt.verify(token, process.env.JWT_SECRET, JWT_VERIFY_OPTIONS)
-    } catch (verifyErr) {
-      // Compatibilidad temporal con tokens legados firmados con HS256 antes de iss/aud
-      if (verifyErr.name === 'JsonWebTokenError' && /issuer|audience/i.test(verifyErr.message)) {
-        payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] })
-      } else {
-        throw verifyErr
-      }
-    }
+    const payload = jwt.verify(token, process.env.JWT_SECRET, JWT_VERIFY_OPTIONS)
 
     if (!payload?.sub || !UUID_RE.test(String(payload.sub))) {
       return res.status(401).json({ error: 'Token inválido' })
@@ -78,7 +68,8 @@ const optionalAuth = async (req, res, next) => {
   if (!authHeader?.startsWith('Bearer ')) return next()
   try {
     const token = authHeader.split(' ')[1]
-    const payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] })
+    if (!token) return next()
+    const payload = jwt.verify(token, process.env.JWT_SECRET, JWT_VERIFY_OPTIONS)
     if (payload?.sub && UUID_RE.test(String(payload.sub))) {
       const { rows } = await query(
         'SELECT id, name, email, role FROM users WHERE id = $1 AND is_active = TRUE',
@@ -96,5 +87,6 @@ module.exports = {
   optionalAuth,
   validateUuidParam,
   isStaffRole,
+  JWT_VERIFY_OPTIONS,
   UUID_RE,
 }

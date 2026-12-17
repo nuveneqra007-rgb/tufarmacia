@@ -1,6 +1,7 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext.jsx'
-import { getInvoiceUrl, resolveProductImage } from '../services/api.js'
+import { downloadInvoicePdf, resolveProductImage } from '../services/api.js'
 import { formatCurrencyRD } from '../utils/format.js'
 import {
   IconPackage,
@@ -29,7 +30,21 @@ const STATUS_CONFIG = {
 
 export default function OrderHistory() {
   const { orders, products, showToast } = useApp()
+  const [downloadingId, setDownloadingId] = useState(null)
   const myOrders = orders
+
+  const handleDownloadInvoice = async (order) => {
+    if (downloadingId === order.id) return
+    setDownloadingId(order.id)
+    try {
+      await downloadInvoicePdf(order.id, { orderNumber: order.order_number })
+      showToast('Factura PDF descargada', 'green')
+    } catch (err) {
+      showToast(err?.message || 'No se pudo descargar la factura PDF', 'red')
+    } finally {
+      setDownloadingId(null)
+    }
+  }
 
   if (myOrders.length === 0) {
     return (
@@ -98,15 +113,15 @@ export default function OrderHistory() {
                   </span>
 
                   {API_URL ? (
-                    <a
-                      href={getInvoiceUrl(order.id)}
-                      target="_blank"
-                      rel="noreferrer"
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadInvoice(order)}
+                      disabled={downloadingId === order.id}
                       className={styles.invoiceBtn}
                     >
                       <IconFileText size={13} />
-                      <span>Factura PDF</span>
-                    </a>
+                      <span>{downloadingId === order.id ? 'Generando...' : 'Factura PDF'}</span>
+                    </button>
                   ) : (
                     <button
                       type="button"

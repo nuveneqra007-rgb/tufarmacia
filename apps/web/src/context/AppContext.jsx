@@ -13,13 +13,30 @@ import {
   appendInventoryMovement,
 } from '../services/api.js'
 
+import {
+  hashPasswordClient,
+  sanitizeStoredUsers,
+  isProductInStock,
+  getProductMaxOrderQty,
+} from '../utils/authHelpers.js'
+
 const AppContext = createContext(null)
 
 function getRegisteredUsers() {
-  try { return JSON.parse(localStorage.getItem('tf_users') || '[]') } catch { return [] }
+  try {
+    const raw = JSON.parse(localStorage.getItem('tf_users') || '[]')
+    const { users, hadLegacyPlaintext } = sanitizeStoredUsers(raw)
+    if (hadLegacyPlaintext) {
+      localStorage.setItem('tf_users', JSON.stringify(users))
+    }
+    return users
+  } catch {
+    return []
+  }
 }
 function saveRegisteredUsers(users) {
-  localStorage.setItem('tf_users', JSON.stringify(users))
+  const { users: clean } = sanitizeStoredUsers(users)
+  localStorage.setItem('tf_users', JSON.stringify(clean))
 }
 
 export function AppProvider({ children }) {
@@ -77,7 +94,8 @@ export function AppProvider({ children }) {
     }
   }, [])
 
-  // Si existe backend remoto (VITE_API_URL), hidratar catálogo real sin setState síncrono en el efecto
+  // Si existe backend remoto (VITE_API_URL), hidratar catálogo acorde al rol activo (público vs. staff)
+  const userRole = user?.role || null
   useEffect(() => {
     if (!hasRemoteBackend) return undefined
     let active = true
@@ -96,7 +114,7 @@ export function AppProvider({ children }) {
         if (active) setLoadingProducts(false)
       })
     return () => { active = false }
-  }, [])
+  }, [userRole])
 
   const addProduct = useCallback(async (product) => {
     if (hasRemoteBackend) {
@@ -160,8 +178,10 @@ export function AppProvider({ children }) {
     setProducts(prev => reconcileCatalogImages(prev.filter(p => p.id !== id)))
   }, [])
 
-  const lowStockProducts = products.filter(p => p.stock > 0 && p.stock <= (p.lowStockThreshold || 15))
-  const outOfStockProducts = products.filter(p => p.stock === 0)
+  const lowStockProducts = products.filter(
+    p => p.low_stock ?? (Number(p.stock) > 0 && Number(p.stock) <= (p.lowStockThreshold || 15))
+  )
+  const outOfStockProducts = products.filter(p => !isProductInStock(p))
 
   // ── Cart ──────────────────────────────────────────────────────────────────
   const [cart, setCart] = useState(() => {
@@ -177,18 +197,19 @@ export function AppProvider({ children }) {
   }, [cart])
 
   const addToCart = useCallback((product, qtyToAdd = 1) => {
-    if (!product || product.stock === 0) return false
+    if (!product || !isProductInStock(product)) return false
+    const maxQty = getProductMaxOrderQty(product)
     const currentItem = cart.find(i => i.id === product.id)
     const currentQty = currentItem ? currentItem.qty : 0
-    if (currentQty + qtyToAdd > product.stock) return false
+    if (currentQty + qtyToAdd > maxQty) return false
 
     setCart(prev => {
       const existing = prev.find(i => i.id === product.id)
       if (existing) {
-        if (existing.qty + qtyToAdd > product.stock) return prev
+        if (existing.qty + qtyToAdd > maxQty) return prev
         return prev.map(i => i.id === product.id ? { ...i, qty: i.qty + qtyToAdd } : i)
       }
-      if (qtyToAdd > product.stock) return prev
+      if (qtyToAdd > maxQty) return prev
       return [...prev, { ...normalizeProduct(product, products), qty: qtyToAdd }]
     })
     return true
@@ -203,8 +224,8 @@ export function AppProvider({ children }) {
       const updated = prev.map(i => {
         if (i.id !== id) return i
         const product = products.find(p => p.id === id)
-        const maxStock = product ? product.stock : 999
-        const newQty = Math.min(Math.max(0, i.qty + delta), maxStock)
+        const maxQty = product ? getProductMaxOrderQty(product) : getProductMaxOrderQty(i) || 999
+        const newQty = Math.min(Math.max(0, i.qty + delta), maxQty)
         return { ...i, qty: newQty }
       })
       return updated.filter(i => i.qty > 0)
@@ -255,7 +276,22 @@ export function AppProvider({ children }) {
       setOrders(prev => [remoteOrder, ...prev])
       setProducts(prev => prev.map(p => {
         const item = orderData.items.find(i => i.id === p.id)
-        return item ? { ...p, stock: Math.max(0, p.stock - item.qty) } : p
+        if (!item) return p
+        if (typeof p.stock === 'number') {
+          const nextStock = Math.max(0, p.stock - item.qty)
+          return {
+            ...p,
+            stock: nextStock,
+            in_stock: nextStock > 0,
+            max_order_qty: Math.min(nextStock, 10),
+          }
+        }
+        const nextMax = Math.max(0, getProductMaxOrderQty(p) - item.qty)
+        return {
+          ...p,
+          max_order_qty: nextMax,
+          in_stock: nextMax > 0,
+        }
       }))
       return remoteOrder
     }
@@ -294,6 +330,13 @@ export function AppProvider({ children }) {
     setOrders(prev => prev.map(o => o.id === id ? { ...o, status } : o))
   }, [])
 
+  // ── Registered users list (for admin) ─────────────────────────────────────
+  const [registeredUsers, setRegisteredUsers] = useState(() => getRegisteredUsers())
+
+  const refreshUsers = useCallback(() => {
+    setRegisteredUsers(getRegisteredUsers())
+  }, [])
+
   // ── Auth actions ──────────────────────────────────────────────────────────
   const login = useCallback(async (email, password) => {
     if (hasRemoteBackend) {
@@ -318,7 +361,8 @@ export function AppProvider({ children }) {
       return { success: true, user: userData }
     }
     const registered = getRegisteredUsers()
-    const found = registered.find(u => u.email === email && u.password === password)
+    const inputHash = await hashPasswordClient(password)
+    const found = registered.find(u => u.email === email && u.passwordHash && u.passwordHash === inputHash)
     if (found) {
       const userData = { id: found.id, name: found.name, email: found.email, role: found.role, joinedAt: found.joinedAt }
       localStorage.setItem('tf_user', JSON.stringify(userData))
@@ -347,12 +391,15 @@ export function AppProvider({ children }) {
     if (registered.find(u => u.email === email) || DEMO_USERS.find(u => u.email === email)) {
       return { success: false, error: 'Este correo ya está registrado' }
     }
+    const passwordHash = await hashPasswordClient(password)
     const newUser = {
       id: `user_${Date.now()}`,
-      name, email, password, role: 'user',
+      name, email, passwordHash, role: 'user',
       joinedAt: new Date().toISOString(),
     }
-    saveRegisteredUsers([...registered, newUser])
+    const nextRegistered = [...registered, newUser]
+    saveRegisteredUsers(nextRegistered)
+    setRegisteredUsers(nextRegistered)
     const userData = { id: newUser.id, name, email, role: 'user', joinedAt: newUser.joinedAt }
     localStorage.setItem('tf_user', JSON.stringify(userData))
     setUser(userData)
@@ -363,13 +410,6 @@ export function AppProvider({ children }) {
     localStorage.removeItem('tf_token')
     localStorage.removeItem('tf_user')
     setUser(null)
-  }, [])
-
-  // ── Registered users list (for admin) ─────────────────────────────────────
-  const [registeredUsers, setRegisteredUsers] = useState(() => getRegisteredUsers())
-
-  const refreshUsers = useCallback(() => {
-    setRegisteredUsers(getRegisteredUsers())
   }, [])
 
   // ── Product clinical detail drawer state ──────────────────────────────────

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useApp } from '../context/AppContext.jsx'
 import { resolveProductImage } from '../services/api.js'
 import { formatCurrencyRD } from '../utils/format.js'
+import { isProductInStock, getProductMaxOrderQty } from '../utils/authHelpers.js'
 import { IconX, IconPlus, IconMinus, IconShield, IconPill } from './Icons.jsx'
 import styles from './ProductDetailModal.module.css'
 
@@ -35,8 +36,9 @@ function ProductDetailContent({ p, products, setSelectedProduct, addToCart, cart
   const [failedSrc, setFailedSrc] = useState(null)
   const cartItem = cart.find(i => i.id === p.id)
   const alreadyInCart = cartItem ? cartItem.qty : 0
-  const maxAddable = Math.max(0, p.stock - alreadyInCart)
-  const outOfStock = p.stock === 0
+  const outOfStock = !isProductInStock(p)
+  const maxOrderQty = getProductMaxOrderQty(p)
+  const maxAddable = outOfStock ? 0 : Math.max(0, maxOrderQty - alreadyInCart)
   const imageSrc = p.image || resolveProductImage(p, products)
   const showImage = Boolean(imageSrc) && failedSrc !== imageSrc
 

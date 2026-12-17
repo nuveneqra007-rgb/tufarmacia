@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { CATEGORIES } from '../data/datos.js'
+import { isProductInStock } from '../utils/authHelpers.js'
 import {
   IconSearch,
   IconX,
@@ -43,7 +44,7 @@ export default function Home() {
   const trimmedSearch = search.trim()
   const hasActiveFilter = Boolean(trimmedSearch || activeCat !== 'Todos' || onlyRx)
   const visibleProducts = hasActiveFilter ? filtered.slice(0, 12) : filtered.slice(0, 8)
-  const availableCount = useMemo(() => products.filter(p => p.stock > 0).length, [products])
+  const availableCount = useMemo(() => products.filter(p => isProductInStock(p)).length, [products])
 
   const handleHeroSearchSubmit = (e) => {
     e.preventDefault()

@@ -17,6 +17,7 @@
   grid-template-columns: 228px minmax(0, 1fr);
   min-height: 100vh;
   background: var(--surface-canvas);
+  min-width: 0;
   width: 100%;
   max-width: 100%;
   overflow-x: clip;
@@ -357,7 +358,7 @@
   padding: var(--space-5) var(--space-6) var(--space-10);
   min-width: 0;
   width: 100%;
-  max-width: 1440px;
+  max-width: min(1440px, 100%);
 }
 
 /* Cabecera compacta para módulos secundarios + indicador demo discreto */
@@ -658,7 +659,8 @@
   border: 1px solid var(--border-strong);
   border-radius: var(--r-sm);
   padding: 0 11px;
-  min-height: 40px;
+  min-height: 44px;
+  height: 44px;
   color: var(--ink-muted);
   transition: border-color 100ms ease-out;
 }
@@ -670,21 +672,24 @@
   font-size: 0.86rem;
   color: var(--ink-primary);
   width: 170px;
-  min-height: 38px;
+  min-height: 40px;
 }
 
 .filterSelect {
-  min-height: 40px;
-  height: 40px;
-  line-height: 1.25;
-  padding: 0 32px 0 11px;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  min-height: 44px;
+  height: 44px;
+  line-height: 1.35;
+  padding: 10px 36px 10px 12px;
   border: 1px solid var(--border-strong);
   border-radius: var(--r-sm);
   background-color: var(--surface-card);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 10px center;
-  background-size: 14px 14px;
+  background-position: right 12px center;
+  background-size: 15px 15px;
   font-size: 0.84rem;
   color: var(--ink-secondary);
   white-space: nowrap;

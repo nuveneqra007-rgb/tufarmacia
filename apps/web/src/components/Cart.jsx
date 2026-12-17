@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext.jsx'
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from '../data/datos.js'
 import { formatCurrencyRD } from '../utils/format.js'
+import { getProductMaxOrderQty } from '../utils/authHelpers.js'
 import {
   IconCart,
   IconTrash,
@@ -123,7 +124,7 @@ export default function Cart() {
 
           {cart.map(item => {
             const liveProd = products.find(p => p.id === item.id)
-            const liveStock = liveProd ? liveProd.stock : (item.stock ?? 99)
+            const liveStock = liveProd ? getProductMaxOrderQty(liveProd) : (getProductMaxOrderQty(item) || 99)
             const dciLine = liveProd?.activeIngredient || item.activeIngredient || item.cat
             return (
               <div
