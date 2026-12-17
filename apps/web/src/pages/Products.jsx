@@ -2,7 +2,6 @@ import { useState, useMemo } from 'react'
 import { useApp } from '../context/AppContext.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { CATEGORIES, DOSAGE_FORMS } from '../data/datos.js'
-import { getLotCode } from '../utils/format.js'
 import { IconSearch, IconX, IconAlert, IconRefresh } from '../components/Icons.jsx'
 import styles from './Products.module.css'
 
@@ -11,8 +10,6 @@ const PAGE_SIZE = 24
 export default function Products() {
   const {
     products,
-    lowStockProducts,
-    outOfStockProducts,
     loadingProducts,
     productsError,
     refreshProducts,
@@ -36,8 +33,7 @@ export default function Products() {
         p.cat.toLowerCase().includes(q) ||
         (p.dosageForm || '').toLowerCase().includes(q) ||
         (p.sku || '').toLowerCase().includes(q) ||
-        (p.activeIngredient || '').toLowerCase().includes(q) ||
-        getLotCode(p).toLowerCase().includes(q)
+        (p.activeIngredient || '').toLowerCase().includes(q)
       const matchStock = !hideOutOfStock || p.stock > 0
       const matchRx = !onlyRx || Boolean(p.requiresPrescription)
       return matchCat && matchForm && matchSearch && matchStock && matchRx
@@ -49,8 +45,7 @@ export default function Products() {
     return list
   }, [products, search, activeCat, activeForm, sortBy, hideOutOfStock, onlyRx])
 
-  const dciCount = useMemo(() => new Set(products.map(p => p.dciId || p.name)).size, [products])
-  const inStock = useMemo(() => products.filter(p => p.stock > 0).length, [products])
+  const inStockCount = useMemo(() => products.filter(p => p.stock > 0).length, [products])
   const hasFilter = Boolean(search || activeCat !== 'Todos' || activeForm !== 'Todas' || hideOutOfStock || onlyRx)
   const pagedProducts = filtered.slice(0, visibleCount)
   const remainingCount = Math.max(0, filtered.length - pagedProducts.length)
@@ -66,20 +61,12 @@ export default function Products() {
 
   return (
     <div className="page-wrapper">
-      {(lowStockProducts.length > 0 || outOfStockProducts.length > 0) && (
-        <div className={styles.alertBanner} role="status">
-          <IconAlert size={16} />
-          <span className="tabular-nums">
-            Inventario en tiempo real: <strong>{outOfStockProducts.length}</strong> agotados ·{' '}
-            <strong>{lowStockProducts.length}</strong> con reposición pendiente
-          </span>
-        </div>
-      )}
-
       {productsError && (
         <div className={styles.errorBanner} role="alert">
-          <IconAlert size={16} />
-          <span>{productsError}</span>
+          <div className={styles.errorText}>
+            <IconAlert size={16} />
+            <span>{productsError}</span>
+          </div>
           <button type="button" className={styles.retryBtn} onClick={refreshProducts}>
             <IconRefresh size={14} />
             <span>Reintentar</span>
@@ -87,27 +74,26 @@ export default function Products() {
         </div>
       )}
 
+      {/* Cabecera limpia sin cursivas ni alertas internas de almacén */}
       <header className={styles.pageHeader}>
-        <div>
-          <div className={styles.eyebrow}>BOTICA EDITORIAL · FARMACOPEA VERIFICADA</div>
-          <h1 className={styles.pageTitle}>
-            Catálogo clínico <em>completo</em>
-          </h1>
-          <p className={`${styles.headerSub} tabular-nums`}>
-            {products.length.toLocaleString('es-DO')} referencias · {dciCount} principios activos (DCI) · {inStock.toLocaleString('es-DO')} disponibles
-          </p>
-        </div>
+        <h1 className={styles.pageTitle}>Catálogo de medicamentos</h1>
+        <p className={`${styles.headerSub} tabular-nums`}>
+          {inStockCount.toLocaleString('es-DO')} medicamentos disponibles
+        </p>
+      </header>
 
-        <div className={styles.controls}>
+      {/* Barra de filtros ordenada (Fila 1: búsqueda, selects y toggles) */}
+      <section className={styles.filterBar} aria-label="Filtros del catálogo">
+        <div className={styles.filterRowPrimary}>
           <div className={styles.searchBox}>
-            <IconSearch size={15} className={styles.searchIcon} />
+            <IconSearch size={16} className={styles.searchIcon} />
             <input
               type="search"
-              placeholder="Buscar nombre, SKU o DCI..."
+              placeholder="Buscar por nombre comercial o principio activo (DCI)..."
               value={search}
               onChange={e => { setSearch(e.target.value); setVisibleCount(PAGE_SIZE) }}
               autoComplete="off"
-              aria-label="Buscar medicamento por nombre, SKU, lote o principio activo"
+              aria-label="Buscar medicamento por nombre comercial o principio activo"
             />
             {search && (
               <button
@@ -121,73 +107,76 @@ export default function Products() {
             )}
           </div>
 
-          <select
-            className={styles.sortSelect}
-            value={activeForm}
-            onChange={e => { setActiveForm(e.target.value); setVisibleCount(PAGE_SIZE) }}
-            aria-label="Filtrar por forma farmacéutica"
-          >
-            {DOSAGE_FORMS.map(form => (
-              <option key={form} value={form}>
-                {form === 'Todas' ? 'Todas las formas' : form}
-              </option>
-            ))}
-          </select>
+          <div className={styles.selectGroup}>
+            <select
+              className={styles.selectControl}
+              value={activeForm}
+              onChange={e => { setActiveForm(e.target.value); setVisibleCount(PAGE_SIZE) }}
+              aria-label="Filtrar por forma farmacéutica"
+            >
+              {DOSAGE_FORMS.map(form => (
+                <option key={form} value={form}>
+                  {form === 'Todas' ? 'Todas las formas' : form}
+                </option>
+              ))}
+            </select>
 
-          <select
-            className={styles.sortSelect}
-            value={sortBy}
-            onChange={e => setSortBy(e.target.value)}
-            aria-label="Ordenar productos"
-          >
-            <option value="default">Orden predeterminado</option>
-            <option value="price-asc">Precio: menor a mayor</option>
-            <option value="price-desc">Precio: mayor a menor</option>
-            <option value="name">Nombre A–Z</option>
-            <option value="stock">Mayor stock</option>
-          </select>
-        </div>
-      </header>
+            <select
+              className={styles.selectControl}
+              value={sortBy}
+              onChange={e => setSortBy(e.target.value)}
+              aria-label="Ordenar medicamentos"
+            >
+              <option value="default">Orden predeterminado</option>
+              <option value="price-asc">Precio: menor a mayor</option>
+              <option value="price-desc">Precio: mayor a menor</option>
+              <option value="name">Nombre A–Z</option>
+              <option value="stock">Disponibilidad</option>
+            </select>
+          </div>
 
-      <div className={styles.filterToolbar}>
-        <div className={styles.catTabs} role="group" aria-label="Filtrar catálogo por categoría">
-          {CATEGORIES.map(cat => {
-            const count = cat === 'Todos' ? products.length : products.filter(p => p.cat === cat).length
-            const isActive = activeCat === cat
-            return (
-              <button
-                key={cat}
-                type="button"
-                aria-pressed={isActive}
-                className={`${styles.catTab} ${isActive ? styles.active : ''}`}
-                onClick={() => { setActiveCat(cat); setVisibleCount(PAGE_SIZE) }}
-              >
-                <span>{cat}</span>
-                <span className={`${styles.catCount} mono`}>{count}</span>
-              </button>
-            )
-          })}
+          <div className={styles.toggles}>
+            <label className={`${styles.toggleChip} ${onlyRx ? styles.toggleChipRxActive : ''}`}>
+              <input
+                type="checkbox"
+                checked={onlyRx}
+                onChange={e => { setOnlyRx(e.target.checked); setVisibleCount(PAGE_SIZE) }}
+              />
+              <span>Solo con receta Rx</span>
+            </label>
+            <label className={`${styles.toggleChip} ${hideOutOfStock ? styles.toggleChipActive : ''}`}>
+              <input
+                type="checkbox"
+                checked={hideOutOfStock}
+                onChange={e => { setHideOutOfStock(e.target.checked); setVisibleCount(PAGE_SIZE) }}
+              />
+              <span>Solo disponibles</span>
+            </label>
+          </div>
         </div>
 
-        <div className={styles.toggles}>
-          <label className={styles.stockToggle}>
-            <input
-              type="checkbox"
-              checked={hideOutOfStock}
-              onChange={e => setHideOutOfStock(e.target.checked)}
-            />
-            <span>Solo disponibles</span>
-          </label>
-          <label className={styles.stockToggle}>
-            <input
-              type="checkbox"
-              checked={onlyRx}
-              onChange={e => setOnlyRx(e.target.checked)}
-            />
-            <span>Receta Rx</span>
-          </label>
+        {/* Fila 2: Categorías en una sola fila con scroll horizontal en móvil */}
+        <div className={styles.catTabsWrap}>
+          <div className={styles.catTabs} role="group" aria-label="Filtrar catálogo por categoría">
+            {CATEGORIES.map(cat => {
+              const count = cat === 'Todos' ? products.length : products.filter(p => p.cat === cat).length
+              const isActive = activeCat === cat
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  aria-pressed={isActive}
+                  className={`${styles.catTab} ${isActive ? styles.active : ''}`}
+                  onClick={() => { setActiveCat(cat); setVisibleCount(PAGE_SIZE) }}
+                >
+                  <span>{cat}</span>
+                  <span className={`${styles.catCount} tabular-nums`}>{count}</span>
+                </button>
+              )
+            })}
+          </div>
         </div>
-      </div>
+      </section>
 
       {hasFilter && (
         <div className={styles.resultInfo}>
@@ -196,7 +185,9 @@ export default function Products() {
           </span>
           {search && <span>para &ldquo;{search}&rdquo;</span>}
           {activeCat !== 'Todos' && <span>en {activeCat}</span>}
-          {onlyRx && <span>· bajo Receta Rx</span>}
+          {activeForm !== 'Todas' && <span>· {activeForm}</span>}
+          {onlyRx && <span>· Solo con receta Rx</span>}
+          {hideOutOfStock && <span>· Solo disponibles</span>}
           <button
             type="button"
             className={styles.clearAll}
@@ -233,8 +224,8 @@ export default function Products() {
           </div>
           {remainingCount > 0 && (
             <div className={styles.loadMoreBar}>
-              <span className={`${styles.loadMoreMeta} mono`}>
-                Mostrando {pagedProducts.length} de {filtered.length.toLocaleString('es-DO')} referencias
+              <span className={`${styles.loadMoreMeta} tabular-nums`}>
+                Mostrando {pagedProducts.length} de {filtered.length.toLocaleString('es-DO')} medicamentos
               </span>
               <button
                 type="button"

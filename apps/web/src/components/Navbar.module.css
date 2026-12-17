@@ -1,17 +1,10 @@
-/* ── NAVBAR (Botica Editorial Clínica — Hairline Alabastro) ───────────────── */
+/* ── NAVBAR CLÍNICA SOBRIA ───────────────────────────────────────────────── */
 .navbar {
-  background: var(--surface-canvas-translucent);
+  background: var(--surface-card);
   border-bottom: 1px solid var(--border-subtle);
   position: sticky;
   top: 0;
   z-index: 200;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease);
-}
-.navbarScrolled {
-  border-bottom-color: var(--border-strong);
-  box-shadow: var(--shadow-xs);
 }
 
 .inner {
@@ -21,50 +14,36 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-6);
-  height: 68px;
+  gap: var(--space-8);
+  height: 64px;
 }
 
 /* Marca */
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   white-space: nowrap;
   flex-shrink: 0;
   min-width: 0;
 }
 .logoMark {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   border-radius: var(--r-sm);
-  background: var(--surface-cypress);
-  color: var(--ink-on-dark);
+  background: var(--accent);
+  color: var(--ink-on-accent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 1px solid var(--border-strong);
-}
-.logoStack {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.05;
 }
 .logoText {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.06rem;
+  font-weight: 600;
+  font-size: 1.05rem;
   color: var(--ink-primary);
-  letter-spacing: -0.025em;
-}
-.logoSub {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  color: var(--ink-tertiary);
-  margin-top: 2px;
+  letter-spacing: -0.02em;
 }
 
 /* Enlaces centrales */
@@ -80,7 +59,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 2px;
+  height: 64px;
+  padding: 0 2px;
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--ink-tertiary);
@@ -88,23 +68,27 @@
   white-space: nowrap;
   flex-shrink: 0;
 }
-.link:hover { color: var(--ink-primary); }
+.link:hover {
+  color: var(--ink-primary);
+}
 .link::after {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 1.5px;
+  height: 2px;
   background: var(--accent);
   transform: scaleX(0);
   transition: transform 160ms var(--ease);
 }
 .link.active {
-  color: var(--ink-primary);
+  color: var(--accent);
   font-weight: 600;
 }
-.link.active::after { transform: scaleX(1); }
+.link.active::after {
+  transform: scaleX(1);
+}
 
 .navAlert {
   display: inline-flex;
@@ -116,8 +100,7 @@
   border-radius: var(--r-xs);
   background: var(--status-crit-bg);
   color: var(--status-crit);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.72rem;
   font-weight: 600;
   border: 1px solid var(--status-crit-border);
 }
@@ -135,8 +118,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 44px;
+  gap: 7px;
+  min-height: 40px;
   padding: 0 14px;
   border-radius: var(--r-sm);
   border: 1px solid var(--border-strong);
@@ -146,16 +129,17 @@
   font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: border-color 150ms var(--ease), background 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease);
+  transition: border-color 150ms var(--ease), background 150ms var(--ease), color 150ms var(--ease);
 }
 .cartBtn:hover,
 .cartBtnActive {
   border-color: var(--accent);
-  color: var(--accent-dark);
+  color: var(--accent);
   background: var(--accent-tint);
 }
-.cartBtn:active { transform: translateY(1px); }
-.cartLabel { white-space: nowrap; }
+.cartLabel {
+  white-space: nowrap;
+}
 
 .badge {
   display: inline-flex;
@@ -163,35 +147,34 @@
   justify-content: center;
   min-width: 20px;
   height: 20px;
-  padding: 0 5px;
+  padding: 0 6px;
   border-radius: var(--r-xs);
   background: var(--accent);
   color: var(--ink-on-accent);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.72rem;
   font-weight: 600;
+  line-height: 1;
 }
 
 .loginBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 0 18px;
+  min-height: 40px;
+  padding: 0 16px;
   border-radius: var(--r-sm);
-  background: var(--surface-cypress);
-  color: var(--ink-on-dark);
-  border: 1px solid var(--surface-cypress);
+  background: var(--accent);
+  color: var(--ink-on-accent);
+  border: 1px solid var(--accent);
   font-size: 0.84rem;
   font-weight: 600;
   white-space: nowrap;
-  transition: background 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease);
+  transition: background 150ms var(--ease), border-color 150ms var(--ease);
 }
 .loginBtn:hover {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
 }
-.loginBtn:active { transform: translateY(1px); }
 
 .accountCluster {
   display: inline-flex;
@@ -215,10 +198,10 @@
   color: var(--ink-tertiary);
   font-size: 0.8rem;
   font-weight: 500;
-  min-height: 44px;
+  min-height: 40px;
   padding: 0 12px;
   border-radius: var(--r-sm);
-  transition: color 150ms, border-color 150ms, background 150ms, transform 120ms var(--ease);
+  transition: color 150ms, border-color 150ms, background 150ms;
   white-space: nowrap;
 }
 .logoutBtn:hover {
@@ -226,23 +209,31 @@
   border-color: var(--status-crit-border);
   background: var(--status-crit-bg);
 }
-.logoutBtn:active { transform: translateY(1px); }
 
 /* Botón menú móvil (>= 44x44px) */
 .menuBtn {
   display: none;
   align-items: center;
   justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
   width: 44px;
   height: 44px;
   border-radius: var(--r-sm);
   border: 1px solid var(--border-strong);
   background: var(--surface-card);
   flex-shrink: 0;
-  transition: border-color 150ms var(--ease), transform 120ms var(--ease);
+  transition: border-color 150ms var(--ease);
 }
-.menuBtn:active { transform: translateY(1px); }
-.menuBtn span { display: flex; flex-direction: column; gap: 4.5px; width: 18px; }
+.menuBtn:hover {
+  border-color: var(--accent);
+}
+.menuBtn span {
+  display: flex;
+  flex-direction: column;
+  gap: 4.5px;
+  width: 18px;
+}
 .menuBtn span i {
   display: block;
   height: 1.5px;
@@ -256,7 +247,7 @@
 
 .backdrop {
   position: fixed;
-  top: 68px;
+  top: 64px;
   left: 0;
   right: 0;
   bottom: 0;
@@ -264,16 +255,16 @@
   z-index: 198;
 }
 
-/* Drawer móvil con scroll seguro */
+/* Drawer móvil */
 .mobileMenu {
   display: none;
   position: fixed;
-  top: 68px;
+  top: 64px;
   left: 0;
   right: 0;
-  max-height: calc(100dvh - 68px);
+  max-height: calc(100dvh - 64px);
   overflow-y: auto;
-  background: var(--surface-canvas);
+  background: var(--surface-card);
   border-bottom: 1px solid var(--border-strong);
   box-shadow: var(--shadow-lg);
   z-index: 199;
@@ -281,7 +272,9 @@
   padding: var(--space-3) var(--space-4) var(--space-5);
   gap: var(--space-1);
 }
-.mobileMenuOpen { display: flex; }
+.mobileMenuOpen {
+  display: flex;
+}
 
 .mobileLink {
   min-height: 44px;
@@ -295,9 +288,12 @@
   justify-content: space-between;
   transition: background 140ms var(--ease), color 140ms var(--ease);
 }
-.mobileLink:hover { background: var(--surface-well); color: var(--ink-primary); }
+.mobileLink:hover {
+  background: var(--surface-well);
+  color: var(--ink-primary);
+}
 .mobileLinkActive {
-  color: var(--accent-dark);
+  color: var(--accent);
   background: var(--accent-tint);
   font-weight: 600;
 }
@@ -338,7 +334,7 @@
   font-size: 0.875rem;
   font-weight: 600;
   text-align: center;
-  transition: background 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease);
+  transition: background 150ms var(--ease), border-color 150ms var(--ease);
 }
 .mobileAuthSecondary,
 .mobileLogoutBtn {
@@ -351,9 +347,6 @@
   color: var(--ink-on-accent);
   border: 1px solid var(--accent);
 }
-.mobileAuthSecondary:active,
-.mobileAuthPrimary:active,
-.mobileLogoutBtn:active { transform: translateY(1px); }
 
 @media (max-width: 960px) {
   .links { display: none; }
@@ -361,12 +354,24 @@
   .loginBtn { display: none; }
   .menuBtn { display: inline-flex; }
 }
-@media (max-width: 520px) {
-  .inner { padding: 0 var(--space-4); gap: var(--space-2); }
-  .cartBtn { min-width: 44px; padding: 0 11px; }
-  .cartLabel { display: none; }
+@media (max-width: 768px) {
+  .cartBtn { min-height: 44px; }
 }
-@media (max-width: 380px) {
-  .logoSub { display: none; }
-  .mobileAuthRow { grid-template-columns: 1fr; }
+@media (max-width: 520px) {
+  .inner {
+    padding: 0 var(--space-4);
+    gap: var(--space-2);
+  }
+  .cartBtn {
+    min-width: 44px;
+    padding: 0 11px;
+  }
+  .cartLabel {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .mobileAuthRow {
+    grid-template-columns: 1fr;
+  }
 }

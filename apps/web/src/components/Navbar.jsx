@@ -19,7 +19,6 @@ export default function Navbar() {
   const navigate = useNavigate()
   const location = useLocation()
   const [openPath, setOpenPath] = useState(null)
-  const [scrolled, setScrolled] = useState(false)
   const menuRef = useRef(null)
   const menuOpen = openPath === location.pathname
 
@@ -27,12 +26,6 @@ export default function Navbar() {
   const alertCount = lowStockProducts.length + outOfStockProducts.length
 
   const closeMenu = () => setOpenPath(null)
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
 
   useEffect(() => {
     if (!menuOpen) return undefined
@@ -58,7 +51,7 @@ export default function Navbar() {
   }
 
   const navLinks = [
-    { to: '/',         label: 'Botica',      end: true },
+    { to: '/',         label: 'Inicio',      end: true },
     { to: '/products', label: 'Catálogo' },
     { to: '/contact',  label: 'Regente Rx' },
   ]
@@ -66,17 +59,14 @@ export default function Navbar() {
   if (isStaff) navLinks.push({ to: '/admin',  label: 'Consola', badge: alertCount })
 
   return (
-    <header className={`${styles.navbar} ${scrolled ? styles.navbarScrolled : ''}`} ref={menuRef}>
+    <header className={styles.navbar} ref={menuRef}>
       <div className={styles.inner}>
-        {/* Marca editorial clínica */}
+        {/* Logotipo limpio TuFarmacia */}
         <NavLink to="/" className={styles.logo} onClick={closeMenu}>
           <span className={styles.logoMark}>
             <IconCrossBrand size={15} />
           </span>
-          <span className={styles.logoStack}>
-            <span className={styles.logoText}>TuFarmacia</span>
-            <span className={styles.logoSub}>BOTICA CLÍNICA</span>
-          </span>
+          <span className={styles.logoText}>TuFarmacia</span>
         </NavLink>
 
         {/* Navegación principal */}
@@ -152,7 +142,7 @@ export default function Navbar() {
         />
       )}
 
-      {/* Drawer móvil limpio con scroll seguro */}
+      {/* Drawer móvil limpio */}
       <nav
         id="mobile-nav-drawer"
         aria-label="Navegación móvil"
@@ -179,16 +169,16 @@ export default function Navbar() {
                 <span>{user.email} · {ROLE_LABELS[user.role] || 'Paciente'}</span>
               </div>
               <button type="button" className={styles.mobileLogoutBtn} onClick={handleLogout}>
-                Cerrar Sesión
+                Cerrar sesión
               </button>
             </>
           ) : (
             <div className={styles.mobileAuthRow}>
               <NavLink to="/login" onClick={closeMenu} className={styles.mobileAuthSecondary}>
-                Iniciar Sesión
+                Acceder
               </NavLink>
               <NavLink to="/register" onClick={closeMenu} className={styles.mobileAuthPrimary}>
-                Crear Cuenta
+                Crear cuenta
               </NavLink>
             </div>
           )}

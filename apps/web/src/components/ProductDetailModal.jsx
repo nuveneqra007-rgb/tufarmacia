@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react'
-import { computeFefoStatus } from '@tufarmacia/shared'
 import { useApp } from '../context/AppContext.jsx'
 import { resolveProductImage } from '../services/api.js'
-import { formatCurrencyRD, formatDateLocal, getLotCode, getExpiryRaw } from '../utils/format.js'
-import { IconX, IconPlus, IconMinus, IconShield, IconAlert, IconPill } from './Icons.jsx'
+import { formatCurrencyRD } from '../utils/format.js'
+import { IconX, IconPlus, IconMinus, IconShield, IconPill } from './Icons.jsx'
 import styles from './ProductDetailModal.module.css'
 
 export default function ProductDetailModal() {
@@ -41,18 +40,13 @@ function ProductDetailContent({ p, products, setSelectedProduct, addToCart, cart
   const imageSrc = p.image || resolveProductImage(p, products)
   const showImage = Boolean(imageSrc) && failedSrc !== imageSrc
 
-  const lotCode = getLotCode(p)
-  const expiryRaw = getExpiryRaw(p)
-  const fefo = computeFefoStatus(expiryRaw)
-  const isExpired = fefo.status === 'expired'
-
-  // Presentaciones hermanas del mismo principio activo (Tabletas, Jarabe, Inyectable, Gotas, Crema...)
+  // Presentaciones hermanas del mismo principio activo si existen
   const siblingPresentations = p.dciId
     ? products.filter(item => item.dciId === p.dciId).slice(0, 8)
     : []
 
   const handleAdd = () => {
-    if (outOfStock || isExpired || maxAddable === 0) return
+    if (outOfStock || maxAddable === 0) return
     const addedQty = Math.min(qty, maxAddable)
     const ok = addToCart(p, addedQty)
     if (ok) {
@@ -62,13 +56,6 @@ function ProductDetailContent({ p, products, setSelectedProduct, addToCart, cart
       showToast('No hay suficiente stock disponible', 'orange')
     }
   }
-
-  const fefoBadgeClass =
-    fefo.status === 'expired' || fefo.status === 'critical'
-      ? 'badge-red'
-      : fefo.status === 'warning'
-        ? 'badge-orange'
-        : 'badge-green'
 
   return (
     <div
@@ -83,13 +70,13 @@ function ProductDetailContent({ p, products, setSelectedProduct, addToCart, cart
           type="button"
           className={styles.closeBtn}
           onClick={() => setSelectedProduct(null)}
-          aria-label="Cerrar ficha técnica"
+          aria-label="Cerrar ficha de producto"
         >
           <IconX size={18} />
         </button>
 
         <div className={styles.grid}>
-          {/* Columna izquierda: Imagen clínica y avisos */}
+          {/* Columna izquierda: Imagen clínica sobre #F7F9F8 */}
           <div className={styles.mediaCol}>
             <div className={styles.mediaBox}>
               {showImage ? (
@@ -105,56 +92,57 @@ function ProductDetailContent({ p, products, setSelectedProduct, addToCart, cart
                 </div>
               )}
             </div>
+          </div>
+
+          {/* Columna derecha: Datos clínicos y acción de compra */}
+          <div className={styles.infoCol}>
+            <div className={styles.topRow}>
+              <span className={styles.category}>{p.cat}</span>
+              <span
+                className={`${styles.dispenseBadge} ${
+                  p.requiresPrescription ? styles.dispenseRx : styles.dispenseOtc
+                }`}
+              >
+                {p.requiresPrescription ? 'Requiere Receta Rx' : 'Venta Libre'}
+              </span>
+            </div>
+
+            <h2 id="product-modal-title" className={styles.title}>{p.name}</h2>
 
             {p.requiresPrescription && (
               <div className={styles.rxNotice}>
                 <IconShield size={16} />
-                <div>
-                  <strong>Dispensación bajo receta (Rx)</strong>
-                  <span>Deberás ingresar tu referencia de prescripción médica en el checkout.</span>
-                </div>
+                <span>Validaremos tu receta en el checkout antes de despachar tu pedido.</span>
               </div>
             )}
 
-            {isExpired && (
-              <div className={styles.expiredNotice} role="alert">
-                <IconAlert size={16} />
-                <div>
-                  <strong>Lote retenido por control FEFO</strong>
-                  <span>Este lote se encuentra vencido y no está disponible para dispensación.</span>
-                </div>
-              </div>
-            )}
-          </div>
+            {p.desc && <p className={styles.desc}>{p.desc}</p>}
 
-          {/* Columna derecha: Ficha técnica y compra */}
-          <div className={styles.infoCol}>
-            <div className={styles.meta}>
-              <span>{p.cat}</span>
-              {p.sku && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="mono">{p.sku}</span>
-                </>
+            <dl className={styles.specList}>
+              <div className={styles.specRow}>
+                <dt>Principio activo (DCI)</dt>
+                <dd>{p.activeIngredient || p.name}</dd>
+              </div>
+              <div className={styles.specRow}>
+                <dt>Presentación</dt>
+                <dd>
+                  {[p.dosageForm, p.presentation].filter(Boolean).join(' · ') || 'Empaque clínico sellado'}
+                </dd>
+              </div>
+              {p.proveedor && (
+                <div className={styles.specRow}>
+                  <dt>Laboratorio</dt>
+                  <dd>{p.proveedor}</dd>
+                </div>
               )}
-            </div>
-
-            <h2 id="product-modal-title" className={`${styles.title} tabular-nums`}>{p.name}</h2>
-            <p className={styles.desc}>{p.desc}</p>
-
-            <div className={styles.priceRow}>
-              <span className={`${styles.price} mono`}>{formatCurrencyRD(p.price)}</span>
-              <span className={`badge ${outOfStock ? 'badge-red' : p.stock <= (p.lowStockThreshold || 15) ? 'badge-orange' : 'badge-green'} mono`}>
-                {outOfStock ? 'Agotado' : `${p.stock} uds. disponibles`}
-              </span>
-            </div>
+            </dl>
 
             {siblingPresentations.length > 1 && (
               <div className={styles.variantsBlock}>
                 <div className={styles.variantsLabel}>
-                  <span>Presentaciones disponibles ({siblingPresentations.length})</span>
+                  Otras presentaciones ({siblingPresentations.length})
                 </div>
-                <div className={styles.variantsGrid} role="group" aria-label="Seleccionar forma farmacéutica">
+                <div className={styles.variantsGrid} role="group" aria-label="Seleccionar presentación">
                   {siblingPresentations.map(variant => {
                     const isCurrent = variant.id === p.id
                     return (
@@ -166,7 +154,7 @@ function ProductDetailContent({ p, products, setSelectedProduct, addToCart, cart
                         onClick={() => setSelectedProduct(variant)}
                       >
                         <span className={styles.variantForm}>{variant.dosageForm || 'Estándar'}</span>
-                        <span className={`${styles.variantStrength} mono`}>
+                        <span className={styles.variantStrength}>
                           {variant.strength || variant.name}
                         </span>
                       </button>
@@ -176,72 +164,58 @@ function ProductDetailContent({ p, products, setSelectedProduct, addToCart, cart
               </div>
             )}
 
-            <dl className={styles.specList}>
-              <div className={styles.specRow}>
-                <dt>Principio activo (DCI)</dt>
-                <dd className="tabular-nums">{p.activeIngredient || p.name}</dd>
-              </div>
-              <div className={styles.specRow}>
-                <dt>Presentación</dt>
-                <dd className="tabular-nums">{p.presentation || 'Empaque clínico sellado'}</dd>
-              </div>
-              <div className={styles.specRow}>
-                <dt>Laboratorio</dt>
-                <dd>{p.proveedor || 'Laboratorio certificado'}</dd>
-              </div>
-              <div className={styles.specRow}>
-                <dt>Lote / Caducidad FEFO</dt>
-                <dd className={styles.fefoSpec}>
-                  <span className="mono">{lotCode || 'N/A'} · {formatDateLocal(expiryRaw)}</span>
-                  {fefo.status !== 'unknown' && (
-                    <span className={`badge ${fefoBadgeClass} mono`}>{fefo.label}</span>
-                  )}
-                </dd>
-              </div>
-            </dl>
-
             {p.indications && (
               <div className={styles.indications}>
-                <strong>Indicaciones y posología</strong>
+                <strong>Indicaciones</strong>
                 <p>{p.indications}</p>
               </div>
             )}
 
-            <div className={styles.buyRow}>
-              <div className={styles.qtyControl}>
-                <button
-                  type="button"
-                  onClick={() => setQty(q => Math.max(1, q - 1))}
-                  disabled={qty <= 1 || outOfStock || isExpired}
-                  aria-label="Disminuir cantidad"
-                >
-                  <IconMinus size={14} />
-                </button>
-                <span className="mono" aria-live="polite">{qty}</span>
-                <button
-                  type="button"
-                  onClick={() => setQty(q => Math.min(Math.max(1, maxAddable), q + 1))}
-                  disabled={qty >= maxAddable || outOfStock || isExpired}
-                  aria-label="Aumentar cantidad"
-                >
-                  <IconPlus size={14} />
-                </button>
+            {/* Bloque de precio, disponibilidad y compra */}
+            <div className={styles.purchaseBlock}>
+              <div className={styles.priceRow}>
+                <span className={`${styles.price} tabular-nums`}>
+                  {formatCurrencyRD(p.price)}
+                </span>
+                <span className={`${styles.availability} ${outOfStock ? styles.availabilityOut : styles.availabilityOk}`}>
+                  {outOfStock ? 'Agotado' : 'Disponible para despacho'}
+                </span>
               </div>
 
-              <button
-                type="button"
-                className={`btn-primary ${styles.addBtn}`}
-                onClick={handleAdd}
-                disabled={outOfStock || isExpired || maxAddable === 0}
-              >
-                {isExpired
-                  ? 'Lote vencido (bloqueado)'
-                  : outOfStock
-                    ? 'Sin stock disponible'
+              <div className={styles.buyRow}>
+                <div className={styles.qtyControl}>
+                  <button
+                    type="button"
+                    onClick={() => setQty(q => Math.max(1, q - 1))}
+                    disabled={qty <= 1 || outOfStock}
+                    aria-label="Disminuir cantidad"
+                  >
+                    <IconMinus size={14} />
+                  </button>
+                  <span className="tabular-nums" aria-live="polite">{qty}</span>
+                  <button
+                    type="button"
+                    onClick={() => setQty(q => Math.min(Math.max(1, maxAddable), q + 1))}
+                    disabled={qty >= maxAddable || outOfStock}
+                    aria-label="Aumentar cantidad"
+                  >
+                    <IconPlus size={14} />
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  className={styles.addBtn}
+                  onClick={handleAdd}
+                  disabled={outOfStock || maxAddable === 0}
+                >
+                  {outOfStock
+                    ? 'Agotado'
                     : maxAddable === 0
                       ? 'Máximo en carrito'
-                      : `Agregar · ${formatCurrencyRD(p.price * qty)}`}
-              </button>
+                      : `Agregar al carrito · ${formatCurrencyRD(p.price * qty)}`}
+                </button>
+              </div>
             </div>
           </div>
         </div>

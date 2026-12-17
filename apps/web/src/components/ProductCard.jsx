@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { computeFefoStatus } from '@tufarmacia/shared'
 import { useApp } from '../context/AppContext.jsx'
 import { resolveProductImage } from '../services/api.js'
 import { IconPlus, IconMinus, IconPill } from './Icons.jsx'
@@ -18,21 +17,15 @@ export default function ProductCard({ product, animDelay = 0 }) {
   const inCart = cartItem ? cartItem.qty : 0
   const atMax = inCart >= product.stock
   const outOfStock = product.stock === 0
-  const isLowStock = product.stock > 0 && product.stock <= (product.lowStockThreshold || 15)
   const imageSrc = product.image || resolveProductImage(product, products)
   const showImage = Boolean(imageSrc) && failedSrc !== imageSrc
-  // Leer todos los alias de caducidad y lote (expiryDate / expiry_date / expiry · lote / lot_number)
-  const fefo = computeFefoStatus(product.expiryDate || product.expiry_date || product.expiry)
-  const lotCode = product.lotNumber || product.lot_number || product.lote || product.batch_number
 
-  // Máximo 1 etiqueta clínica primaria en la foto; stock bajo se muestra en pie sin tapar Receta Rx
+  // Badge discreto SOLO si requiere Receta Rx o está Agotado; cero badges en venta libre disponible
   let statusTag = null
-  if (product.requiresPrescription) {
-    statusTag = { label: outOfStock ? 'Rx · Agotado' : 'Receta Rx', cls: outOfStock ? styles.tagCrit : styles.tagRx }
-  } else if (outOfStock) {
+  if (outOfStock) {
     statusTag = { label: 'Agotado', cls: styles.tagCrit }
-  } else if (isLowStock) {
-    statusTag = { label: 'Stock bajo', cls: styles.tagWarn }
+  } else if (product.requiresPrescription) {
+    statusTag = { label: 'Receta Rx', cls: styles.tagRx }
   }
 
   const handleAdd = (e) => {
@@ -51,7 +44,7 @@ export default function ProductCard({ product, animDelay = 0 }) {
       className={`${styles.card} ${outOfStock ? styles.outOfStock : ''}`}
       style={{ animationDelay: `${animDelay}ms` }}
     >
-      {/* Ventana de estudio fotográfico 4:3 en piedra cálida */}
+      {/* 1. Imagen clínica limpia 4:3 sobre #F7F9F8 */}
       <button
         type="button"
         className={styles.imgWrap}
@@ -78,56 +71,35 @@ export default function ProductCard({ product, animDelay = 0 }) {
         )}
       </button>
 
-      {/* Metadatos tipográficos sin cajas sobrantes */}
-      <div className={styles.metaRow}>
-        <span className={styles.metaCat}>{product.cat}</span>
-        {product.sku && (
-          <>
-            <span aria-hidden="true">·</span>
-            <span className="mono">{product.sku}</span>
-          </>
+      {/* 2. Identidad clínica (categoría, nombre, DCI en 1 línea) */}
+      <div className={styles.identity}>
+        <span className={styles.category}>{product.cat}</span>
+
+        <h3 className={styles.name}>
+          <button
+            type="button"
+            className={styles.nameBtn}
+            onClick={() => setSelectedProduct(product)}
+          >
+            {product.name}
+          </button>
+        </h3>
+
+        {product.activeIngredient && (
+          <p className={styles.dci} title={product.activeIngredient}>
+            {product.activeIngredient}
+          </p>
         )}
       </div>
 
-      <h3 className={`${styles.name} tabular-nums`}>
-        <button
-          type="button"
-          className={styles.nameBtn}
-          onClick={() => setSelectedProduct(product)}
-        >
-          {product.name}
-        </button>
-      </h3>
-
-      {product.activeIngredient && (
-        <div className={`${styles.dci} tabular-nums`}>{product.activeIngredient}</div>
-      )}
-
-      {product.desc && <p className={styles.desc}>{product.desc}</p>}
-
-      {/* Trazabilidad FEFO real del lote */}
-      {fefo.status !== 'unknown' && (
-        <div className={`${styles.fefoRow} ${styles[`fefo_${fefo.status}`] || ''}`}>
-          <span className={styles.fefoDot} aria-hidden="true" />
-          <span className="mono tabular-nums">
-            {lotCode ? `${lotCode} · ` : ''}
-            {fefo.label}
-          </span>
-        </div>
-      )}
-
-      {/* Pie con precio formateado (tabular-nums) y acción táctil */}
+      {/* 3. Pie de precio y acción */}
       <div className={styles.footer}>
         <div className={styles.priceCol}>
           <div className={`${styles.price} tabular-nums`}>
             RD${priceFormatter.format(Number(product.price) || 0)}
           </div>
-          <div className={`${styles.stockInfo} ${isLowStock ? styles.stockLow : ''} tabular-nums`}>
-            {outOfStock
-              ? 'Sin existencia'
-              : isLowStock
-              ? `Stock bajo · ${product.stock} u.`
-              : `${product.stock} en lote`}
+          <div className={`${styles.availability} ${outOfStock ? styles.availabilityOut : styles.availabilityOk}`}>
+            {outOfStock ? 'Agotado' : 'Disponible'}
           </div>
         </div>
 
@@ -162,12 +134,7 @@ export default function ProductCard({ product, animDelay = 0 }) {
             disabled={outOfStock || atMax}
             aria-label={outOfStock ? `${product.name} agotado` : `Agregar ${product.name} al carrito`}
           >
-            {outOfStock ? 'Agotado' : (
-              <>
-                <IconPlus size={14} />
-                <span>Agregar</span>
-              </>
-            )}
+            {outOfStock ? 'Agotado' : 'Agregar'}
           </button>
         )}
       </div>
