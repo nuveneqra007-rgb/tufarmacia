@@ -19,9 +19,9 @@ import {
 import styles from './Checkout.module.css'
 
 const STEPS = [
-  { id: 0, num: '1', label: 'Envío y Receta' },
-  { id: 1, num: '2', label: 'Pago' },
-  { id: 2, num: '3', label: 'Confirmar' },
+  { id: 0, num: '1', label: 'Envío y Receta', mobileLabel: 'Envío y Rx' },
+  { id: 1, num: '2', label: 'Pago', mobileLabel: 'Pago' },
+  { id: 2, num: '3', label: 'Confirmar', mobileLabel: 'Confirmar' },
 ]
 
 function StepIndicator({ current }) {
@@ -40,7 +40,10 @@ function StepIndicator({ current }) {
               <span className={`${styles.stepNum} tabular-nums`}>
                 {isDone ? <IconCheck size={13} /> : s.num}
               </span>
-              <span className={styles.stepLabel}>{s.label}</span>
+              <span className={styles.stepLabel}>
+                <span className={styles.stepLabelFull}>{s.label}</span>
+                <span className={styles.stepLabelShort}>{s.mobileLabel}</span>
+              </span>
             </div>
             {i < STEPS.length - 1 && (
               <div className={`${styles.stepLine} ${isDone ? styles.stepLineDone : ''}`} aria-hidden="true" />

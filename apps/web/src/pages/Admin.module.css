@@ -675,12 +675,21 @@
 
 .filterSelect {
   min-height: 40px;
-  padding: 0 11px;
+  height: 40px;
+  line-height: 1.25;
+  padding: 0 32px 0 11px;
   border: 1px solid var(--border-strong);
   border-radius: var(--r-sm);
-  background: var(--surface-card);
+  background-color: var(--surface-card);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 14px 14px;
   font-size: 0.84rem;
   color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
   outline: none;
 }

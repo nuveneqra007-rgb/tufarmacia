@@ -15,7 +15,7 @@ const ROLE_LABELS = {
 }
 
 export default function Navbar() {
-  const { cartCount, user, logout, showToast, lowStockProducts, outOfStockProducts } = useApp()
+  const { cartCount, user, logout, showToast } = useApp()
   const navigate = useNavigate()
   const location = useLocation()
   const [openPath, setOpenPath] = useState(null)
@@ -23,7 +23,6 @@ export default function Navbar() {
   const menuOpen = openPath === location.pathname
 
   const isStaff = isStaffRole(user?.role)
-  const alertCount = lowStockProducts.length + outOfStockProducts.length
 
   const closeMenu = () => setOpenPath(null)
 
@@ -56,7 +55,7 @@ export default function Navbar() {
     { to: '/contact',  label: 'Regente Rx' },
   ]
   if (user)    navLinks.push({ to: '/orders', label: 'Mis Pedidos' })
-  if (isStaff) navLinks.push({ to: '/admin',  label: 'Consola', badge: alertCount })
+  if (isStaff) navLinks.push({ to: '/admin',  label: 'Consola' })
 
   return (
     <header className={styles.navbar} ref={menuRef}>
@@ -71,7 +70,7 @@ export default function Navbar() {
 
         {/* Navegación principal */}
         <nav className={styles.links} aria-label="Navegación principal">
-          {navLinks.map(({ to, label, end, badge }) => (
+          {navLinks.map(({ to, label, end }) => (
             <NavLink
               key={to}
               to={to}
@@ -79,7 +78,6 @@ export default function Navbar() {
               className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ''}`}
             >
               <span>{label}</span>
-              {badge > 0 && <span className={`${styles.navAlert} tabular-nums`}>{badge}</span>}
             </NavLink>
           ))}
         </nav>
@@ -148,7 +146,7 @@ export default function Navbar() {
         aria-label="Navegación móvil"
         className={`${styles.mobileMenu} ${menuOpen ? styles.mobileMenuOpen : ''}`}
       >
-        {navLinks.map(({ to, label, end, badge }) => (
+        {navLinks.map(({ to, label, end }) => (
           <NavLink
             key={to}
             to={to}
@@ -157,7 +155,6 @@ export default function Navbar() {
             className={({ isActive }) => `${styles.mobileLink} ${isActive ? styles.mobileLinkActive : ''}`}
           >
             <span>{label}</span>
-            {badge > 0 && <span className={`${styles.navAlert} tabular-nums`}>{badge}</span>}
           </NavLink>
         ))}
 

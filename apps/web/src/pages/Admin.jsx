@@ -685,7 +685,7 @@ function InventorySection() {
                         </div>
                       </div>
                     </td>
-                    <td className="mono" style={{ color: 'var(--ink-tertiary)', fontSize: '0.8rem' }}>{p.sku || '—'}</td>
+                    <td className="mono" style={{ color: 'var(--ink-tertiary)', fontSize: '0.8rem', whiteSpace: 'nowrap' }}>{p.sku || '—'}</td>
                     <td className="tabular-nums" style={{ color: 'var(--accent-dark)', fontWeight: 700, whiteSpace: 'nowrap' }}>
                       RD${currencyFmt.format(Number(p.price) || 0)}
                     </td>
@@ -1326,9 +1326,6 @@ export default function Admin() {
                   >
                     <NavIcon size={16} />
                     <span>{item.label}</span>
-                    {item.id === 'reports' && totalAlertCount > 0 && (
-                      <span className={`${styles.sidebarBadge} tabular-nums`}>{totalAlertCount}</span>
-                    )}
                   </button>
                 )
               })}

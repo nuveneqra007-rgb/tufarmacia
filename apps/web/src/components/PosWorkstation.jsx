@@ -440,9 +440,15 @@ export default function PosWorkstation({
                           </span>
                         </td>
                         <td>
-                          <span className={`${styles.fefoBadge} ${getFefoBadgeClass(p.fefo.status)} tabular-nums`}>
-                            {p.fefo.label}
-                          </span>
+                          {p.fefo.status === 'safe' ? (
+                            <span className={`${styles.fefoSafeText} tabular-nums`}>
+                              {p.fefo.label}
+                            </span>
+                          ) : (
+                            <span className={`${styles.fefoBadge} ${getFefoBadgeClass(p.fefo.status)} tabular-nums`}>
+                              {p.fefo.label}
+                            </span>
+                          )}
                           <div className={`${styles.expiryDate} tabular-nums`}>
                             {formatShortDate(p.expiryRaw)}
                           </div>
@@ -548,37 +554,39 @@ export default function PosWorkstation({
             </div>
           </div>
 
-          {/* Controles farmacéuticos (3 checkboxes clínicos — fiel a Stitch) */}
-          <div className={styles.controlsBox}>
-            <div className={styles.controlsTitle}>
-              <IconShield size={14} />
-              <span>CONTROLES FARMACÉUTICOS</span>
+          {/* Controles farmacéuticos contextuales (solo cuando hay al menos 1 ítem Rx en mostrador) */}
+          {hasRxInTicket && (
+            <div className={styles.controlsBox}>
+              <div className={styles.controlsTitle}>
+                <IconShield size={14} />
+                <span>CONTROLES FARMACÉUTICOS</span>
+              </div>
+              <label className={styles.checkItem}>
+                <input
+                  type="checkbox"
+                  checked={checks.identity}
+                  onChange={e => setChecks(c => ({ ...c, identity: e.target.checked }))}
+                />
+                <span>Cédula e identidad del paciente verificadas</span>
+              </label>
+              <label className={styles.checkItem}>
+                <input
+                  type="checkbox"
+                  checked={checks.dosage}
+                  onChange={e => setChecks(c => ({ ...c, dosage: e.target.checked }))}
+                />
+                <span>Posología y duración de tratamiento conformes</span>
+              </label>
+              <label className={styles.checkItem}>
+                <input
+                  type="checkbox"
+                  checked={checks.interactions}
+                  onChange={e => setChecks(c => ({ ...c, interactions: e.target.checked }))}
+                />
+                <span>Sin interacciones clínicas relevantes detectadas</span>
+              </label>
             </div>
-            <label className={styles.checkItem}>
-              <input
-                type="checkbox"
-                checked={checks.identity}
-                onChange={e => setChecks(c => ({ ...c, identity: e.target.checked }))}
-              />
-              <span>Cédula e identidad del paciente verificadas</span>
-            </label>
-            <label className={styles.checkItem}>
-              <input
-                type="checkbox"
-                checked={checks.dosage}
-                onChange={e => setChecks(c => ({ ...c, dosage: e.target.checked }))}
-              />
-              <span>Posología y duración de tratamiento conformes</span>
-            </label>
-            <label className={styles.checkItem}>
-              <input
-                type="checkbox"
-                checked={checks.interactions}
-                onChange={e => setChecks(c => ({ ...c, interactions: e.target.checked }))}
-              />
-              <span>Sin interacciones clínicas relevantes detectadas</span>
-            </label>
-          </div>
+          )}
 
           {/* Líneas a dispensar */}
           <div className={styles.linesBox}>

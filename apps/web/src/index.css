@@ -20,6 +20,13 @@ h1, h2, h3, h4, h5, h6 {
 }
 button { cursor: pointer; font-family: var(--font-body); }
 input, textarea, select { font-family: var(--font-body); }
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  line-height: 1.25;
+}
+select::-ms-expand { display: none; }
 a { text-decoration: none; color: inherit; }
 img { max-width: 100%; display: block; }
 
@@ -135,6 +142,23 @@ textarea:focus-visible {
   background: var(--surface-card); color: var(--ink-primary); font-size: 0.9375rem;
   transition: border-color 150ms, box-shadow 150ms; outline: none;
   -webkit-appearance: none;
+}
+select.form-input {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  height: 44px;
+  padding: 0 36px 0 12px;
+  line-height: 1.25;
+  background-color: var(--surface-card);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 15px 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
 }
 @media (max-width: 768px) {
   .form-input { font-size: 1rem; min-height: 44px; }
