@@ -93,34 +93,34 @@ export default function InventoryPanel() {
   const s = summary?.summary || {}
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0, width: '100%', maxWidth: '100%' }}>
       {/* KPI row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, width: '100%', maxWidth: '100%' }}>
         {[
-          { label: 'Productos activos', value: s.total_products || 0, color: 'var(--green-dark)' },
-          { label: 'Sin stock', value: s.out_of_stock || 0, color: 'var(--red)' },
-          { label: 'Stock bajo', value: s.low_stock || 0, color: 'var(--orange)' },
+          { label: 'Productos activos', value: s.total_products || 0, color: 'var(--accent-dark)' },
+          { label: 'Sin stock', value: s.out_of_stock || 0, color: (s.out_of_stock || 0) > 0 ? 'var(--status-crit)' : 'var(--accent-dark)' },
+          { label: 'Stock bajo', value: s.low_stock || 0, color: (s.low_stock || 0) > 0 ? 'var(--status-warn)' : 'var(--accent-dark)' },
           {
             label: 'Valor inventario',
             value: `RD$${parseFloat(s.inventory_value || 0).toLocaleString('es-DO', { maximumFractionDigits: 0 })}`,
-            color: 'var(--blue-dark)',
+            color: 'var(--ink-primary)',
           },
         ].map(k => (
-          <div key={k.label} className="card" style={{ padding: '16px 18px' }}>
-            <div className="tabular-nums" style={{ fontSize: '1.45rem', fontWeight: 800, color: k.color, fontFamily: 'var(--font-display)' }}>
+          <div key={k.label} className="card" style={{ padding: '14px 16px', minWidth: 0 }}>
+            <div className="tabular-nums" style={{ fontSize: '1.3rem', fontWeight: 700, color: k.color, fontFamily: 'var(--font-display)', letterSpacing: '-0.02em' }}>
               {k.value}
             </div>
-            <div style={{ fontSize: '0.76rem', color: 'var(--text3)', marginTop: 4 }}>{k.label}</div>
+            <div style={{ fontSize: '0.75rem', color: 'var(--ink-tertiary)', marginTop: 4 }}>{k.label}</div>
           </div>
         ))}
       </div>
 
       {/* Tabs + Actions */}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', gap: 8 }}>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', minWidth: 0 }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button
             type="button"
-            className={tab === 'summary' ? 'btn-primary' : 'btn-ghost'}
+            className={`${tab === 'summary' ? 'btn-primary' : 'btn-ghost'} tabular-nums`}
             style={{ fontSize: '0.82rem', padding: '8px 14px' }}
             onClick={() => setTab('summary')}
           >
@@ -129,7 +129,7 @@ export default function InventoryPanel() {
           </button>
           <button
             type="button"
-            className={tab === 'movements' ? 'btn-primary' : 'btn-ghost'}
+            className={`${tab === 'movements' ? 'btn-primary' : 'btn-ghost'} tabular-nums`}
             style={{ fontSize: '0.82rem', padding: '8px 14px' }}
             onClick={() => setTab('movements')}
           >
@@ -137,7 +137,7 @@ export default function InventoryPanel() {
             <span>Movimientos ({movements.length})</span>
           </button>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button type="button" className="btn-ghost" style={{ fontSize: '0.82rem', padding: '8px 12px' }} onClick={load}>
             <IconRefresh size={14} />
             <span>Actualizar</span>
@@ -156,19 +156,19 @@ export default function InventoryPanel() {
 
       {/* TAB: Alertas */}
       {tab === 'summary' && (
-        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, fontSize: '0.94rem' }}>
+        <div className="card" style={{ padding: 0, overflow: 'hidden', minWidth: 0, width: '100%', maxWidth: '100%' }}>
+          <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, fontSize: '0.94rem', background: 'var(--surface-well)' }}>
             <IconAlert size={16} />
-            <span>Alertas de inventario activas ({alerts.length})</span>
+            <span className="tabular-nums">Alertas de inventario activas ({alerts.length})</span>
           </div>
           {alerts.length === 0 ? (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '32px 16px', color: 'var(--green-dark)', fontWeight: 500 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '32px 16px', color: 'var(--accent-dark)', fontWeight: 500 }}>
               <IconCheck size={17} />
               <span>Todos los productos cuentan con stock óptimo</span>
             </div>
           ) : (
-            <div className="table-wrap">
-              <table>
+            <div className="table-wrap" style={{ width: '100%', maxWidth: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+              <table style={{ minWidth: 640 }}>
                 <thead>
                   <tr>
                     <th>Producto</th>
@@ -233,13 +233,13 @@ export default function InventoryPanel() {
 
       {/* TAB: Movimientos */}
       {tab === 'movements' && (
-        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, fontSize: '0.94rem' }}>
+        <div className="card" style={{ padding: 0, overflow: 'hidden', minWidth: 0, width: '100%', maxWidth: '100%' }}>
+          <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, fontSize: '0.94rem', background: 'var(--surface-well)' }}>
             <IconClipboard size={16} />
             <span>Historial de movimientos (Kardex)</span>
           </div>
-          <div className="table-wrap">
-            <table>
+          <div className="table-wrap" style={{ width: '100%', maxWidth: '100%', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+            <table style={{ minWidth: 660 }}>
               <thead>
                 <tr>
                   <th>Producto</th>

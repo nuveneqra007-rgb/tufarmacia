@@ -2,6 +2,12 @@ import { useState, useMemo, useRef, useEffect } from 'react'
 import { computeFefoStatus, canDispenseRx } from '@tufarmacia/shared'
 import { useApp } from '../context/AppContext.jsx'
 import {
+  formatLotCount,
+  formatOrderCount,
+  formatReceiptCount,
+  computeCashChange,
+} from '../utils/posHelpers.js'
+import {
   IconSearch,
   IconPlus,
   IconMinus,
@@ -40,7 +46,12 @@ const FEFO_FILTERS = [
   { id: 'rx',       label: 'Receta Rx' },
 ]
 
-export default function PosWorkstation({ onNavigateSection, onOpenAlertsDrawer }) {
+export default function PosWorkstation({
+  onNavigateSection,
+  onOpenAlertsDrawer,
+  isDemo = false,
+  demoTooltip = '',
+}) {
   const { products, orders, user, placeOrder, showToast, TAX_RATE } = useApp()
   const [query, setQuery] = useState('')
   const [fefoFilter, setFefoFilter] = useState('all')
@@ -49,6 +60,7 @@ export default function PosWorkstation({ onNavigateSection, onOpenAlertsDrawer }
   const [patientName, setPatientName] = useState('')
   const [rxRef, setRxRef] = useState('')
   const [paymentMethod, setPaymentMethod] = useState('cash')
+  const [cashReceived, setCashReceived] = useState('')
   const [checks, setChecks] = useState({
     identity: false,
     dosage: false,
@@ -92,11 +104,11 @@ export default function PosWorkstation({ onNavigateSection, onOpenAlertsDrawer }
       })
   }, [products])
 
-  // KPIs planos (Clinical Editorial Flat)
+  // KPIs de precisión operativa
   const kpis = useMemo(() => {
-    const shiftRevenue = orders
-      .filter(o => o.status !== 'Cancelado')
-      .reduce((acc, o) => acc + (Number(o.total) || 0), 0)
+    const activeOrders = orders.filter(o => o.status !== 'Cancelado')
+    const shiftRevenue = activeOrders.reduce((acc, o) => acc + (Number(o.total) || 0), 0)
+    const activeOrdersCount = activeOrders.length
     const crit30 = enrichedProducts.filter(
       p => p.fefo.status === 'expired' || p.fefo.status === 'critical'
     ).length
@@ -109,7 +121,7 @@ export default function PosWorkstation({ onNavigateSection, onOpenAlertsDrawer }
     ).length
     const totalAlertsCount = lowStockCount + crit30 + warn90
 
-    return { shiftRevenue, crit30, warn90, pendingOrders, lowStockCount, totalAlertsCount }
+    return { shiftRevenue, activeOrdersCount, crit30, warn90, pendingOrders, lowStockCount, totalAlertsCount }
   }, [enrichedProducts, orders, products])
 
   const filteredProducts = useMemo(() => {
@@ -139,6 +151,7 @@ export default function PosWorkstation({ onNavigateSection, onOpenAlertsDrawer }
   const posSubtotal = posItems.reduce((sum, i) => sum + Number(i.price) * i.qty, 0)
   const posTax = posSubtotal * (TAX_RATE || 0.18)
   const posTotal = posSubtotal + posTax
+  const cashCalc = useMemo(() => computeCashChange(cashReceived, posTotal), [cashReceived, posTotal])
 
   const addToPos = (product) => {
     if (product.stock === 0) {
@@ -185,6 +198,7 @@ export default function PosWorkstation({ onNavigateSection, onOpenAlertsDrawer }
     setPosItems([])
     setPatientName('')
     setRxRef('')
+    setCashReceived('')
     setChecks({ identity: false, dosage: false, interactions: false })
   }
 
@@ -245,7 +259,7 @@ export default function PosWorkstation({ onNavigateSection, onOpenAlertsDrawer }
 
   return (
     <div className={styles.workstation}>
-      {/* ── BARRA DE COMANDOS SUPERIOR (STITCH COMMAND BAR) ─────────────── */}
+      {/* ── BARRA DE COMANDOS SUPERIOR ───────────────────────────────────── */}
       <div className={styles.commandBar}>
         <div className={styles.commandSearch}>
           <IconSearch size={16} className={styles.commandSearchIcon} />
@@ -261,6 +275,17 @@ export default function PosWorkstation({ onNavigateSection, onOpenAlertsDrawer }
         </div>
 
         <div className={styles.commandActions}>
+          {isDemo && (
+            <span
+              className={styles.demoPill}
+              title={demoTooltip}
+              role="status"
+            >
+              <IconShield size={13} />
+              <span>Entorno demo</span>
+            </span>
+          )}
+
           <button
             type="button"
             className={styles.alertDrawerBtn}
@@ -268,52 +293,56 @@ export default function PosWorkstation({ onNavigateSection, onOpenAlertsDrawer }
           >
             <IconAlert size={15} />
             <span>Alertas Stock</span>
-            <span className={`${styles.alertCount} mono`}>{kpis.totalAlertsCount}</span>
+            <span className={`${styles.alertCount} tabular-nums`}>{kpis.totalAlertsCount}</span>
           </button>
         </div>
       </div>
 
-      {/* ── ENCABEZADO OPERATIVO ─────────────────────────────────────────── */}
+      {/* ── ENCABEZADO OPERATIVO COMPACTO ────────────────────────────────── */}
       <div className={styles.workHeader}>
         <div>
           <h1 className={styles.workTitle}>Consola de Dispensación y Prioridad FEFO</h1>
           <p className={styles.workSub}>
-            Ordenado automáticamente por caducidad más próxima (First Expired, First Out) · Regente activo:{' '}
+            Ordenado por caducidad más próxima (First Expired, First Out) · Regente activo:{' '}
             <strong>{user?.name || 'Operador'}</strong>
           </p>
         </div>
       </div>
 
-      {/* ── TIRA DE 4 KPIS PLANOS (1PX HAIRLINE, CERO SHADOWS) ──────────── */}
+      {/* ── TIRA DE 4 KPIS DE PRECISIÓN ──────────────────────────────────── */}
       <div className={styles.kpiGrid}>
         <div className={`${styles.kpiCard} ${styles.kpiAccent}`}>
           <span className={styles.kpiLabel}>FACTURACIÓN TURNO</span>
-          <strong className={`${styles.kpiValue} mono`}>
+          <strong className={`${styles.kpiValue} tabular-nums`}>
             RD${currencyFmt.format(kpis.shiftRevenue)}
           </strong>
           <span className={`${styles.kpiMeta} tabular-nums`}>
-            {orders.filter(o => o.status !== 'Cancelado').length} comprobantes activos
+            {formatReceiptCount(kpis.activeOrdersCount)}
           </span>
         </div>
 
         <button
           type="button"
-          className={`${styles.kpiCard} ${styles.kpiCrit} ${styles.kpiButton}`}
+          className={`${styles.kpiCard} ${kpis.crit30 > 0 ? styles.kpiCrit : styles.kpiSafe} ${styles.kpiButton}`}
           onClick={() => setFefoFilter(fefoFilter === 'critical' ? 'all' : 'critical')}
         >
           <span className={styles.kpiLabel}>CADUCIDAD &lt; 30 DÍAS</span>
-          <strong className={`${styles.kpiValue} mono`}>{kpis.crit30} lotes</strong>
-          <span className={styles.kpiMeta}>Bloqueo y prioridad crítica</span>
+          <strong className={`${styles.kpiValue} tabular-nums`}>{formatLotCount(kpis.crit30)}</strong>
+          <span className={styles.kpiMeta}>
+            {kpis.crit30 > 0 ? 'Bloqueo y prioridad crítica' : 'Sin lotes críticos'}
+          </span>
         </button>
 
         <button
           type="button"
-          className={`${styles.kpiCard} ${styles.kpiWarn} ${styles.kpiButton}`}
+          className={`${styles.kpiCard} ${kpis.warn90 > 0 ? styles.kpiWarn : styles.kpiSafe} ${styles.kpiButton}`}
           onClick={() => setFefoFilter(fefoFilter === 'warning' ? 'all' : 'warning')}
         >
           <span className={styles.kpiLabel}>CADUCIDAD &lt; 90 DÍAS</span>
-          <strong className={`${styles.kpiValue} mono`}>{kpis.warn90} lotes</strong>
-          <span className={styles.kpiMeta}>Rotación preferente FEFO</span>
+          <strong className={`${styles.kpiValue} tabular-nums`}>{formatLotCount(kpis.warn90)}</strong>
+          <span className={styles.kpiMeta}>
+            {kpis.warn90 > 0 ? 'Rotación preferente FEFO' : 'Caducidades vigentes'}
+          </span>
         </button>
 
         <button
@@ -322,20 +351,20 @@ export default function PosWorkstation({ onNavigateSection, onOpenAlertsDrawer }
           onClick={() => onNavigateSection('orders')}
         >
           <span className={styles.kpiLabel}>ÓRDENES PENDIENTES</span>
-          <strong className={`${styles.kpiValue} mono`}>{kpis.pendingOrders} órdenes</strong>
+          <strong className={`${styles.kpiValue} tabular-nums`}>{formatOrderCount(kpis.pendingOrders)}</strong>
           <span className={styles.kpiMeta}>Abrir cola de despacho</span>
         </button>
       </div>
 
-      {/* ── ESPACIO OPERATIVO DIVIDIDO 7 / 5 (TABLA FEFO + MOSTRADOR POS RX) */}
+      {/* ── ESPACIO OPERATIVO DIVIDIDO (TABLA FEFO + MOSTRADOR POS RX) ───── */}
       <div className={styles.workspaceSplit}>
         {/* PANEL IZQUIERDO: TABLA DE PRIORIDAD FEFO */}
         <section className={styles.fefoPanel} aria-label="Tabla de prioridad FEFO">
           <div className={styles.panelHeader}>
             <div className={styles.panelTitleGroup}>
               <h2 className={styles.panelTitle}>Prioridad FEFO</h2>
-              <span className={`${styles.panelBadge} mono`}>
-                {filteredProducts.length} lotes
+              <span className={`${styles.panelBadge} tabular-nums`}>
+                {formatLotCount(filteredProducts.length)}
               </span>
             </div>
 
@@ -403,7 +432,7 @@ export default function PosWorkstation({ onNavigateSection, onOpenAlertsDrawer }
                         </td>
                         <td className={styles.alignRight}>
                           <span
-                            className={`mono ${styles.stockNum} ${
+                            className={`tabular-nums ${styles.stockNum} ${
                               p.stock === 0 ? styles.stockOut : isLow ? styles.stockLow : ''
                             }`}
                           >
@@ -411,14 +440,14 @@ export default function PosWorkstation({ onNavigateSection, onOpenAlertsDrawer }
                           </span>
                         </td>
                         <td>
-                          <span className={`${styles.fefoBadge} ${getFefoBadgeClass(p.fefo.status)} mono`}>
+                          <span className={`${styles.fefoBadge} ${getFefoBadgeClass(p.fefo.status)} tabular-nums`}>
                             {p.fefo.label}
                           </span>
-                          <div className={`${styles.expiryDate} mono`}>
+                          <div className={`${styles.expiryDate} tabular-nums`}>
                             {formatShortDate(p.expiryRaw)}
                           </div>
                         </td>
-                        <td className={`${styles.alignRight} mono ${styles.pvpCell}`}>
+                        <td className={`${styles.alignRight} tabular-nums ${styles.pvpCell}`}>
                           RD${currencyFmt.format(Number(p.price) || 0)}
                         </td>
                         <td className={styles.alignRight}>
@@ -430,7 +459,7 @@ export default function PosWorkstation({ onNavigateSection, onOpenAlertsDrawer }
                             aria-label={`Agregar ${p.name} al mostrador POS`}
                           >
                             <IconPlus size={13} />
-                            <span>{inTicket > 0 ? `POS (${inTicket})` : 'POS'}</span>
+                            <span className="tabular-nums">{inTicket > 0 ? `POS (${inTicket})` : 'POS'}</span>
                           </button>
                         </td>
                       </tr>
@@ -616,20 +645,62 @@ export default function PosWorkstation({ onNavigateSection, onOpenAlertsDrawer }
             )}
           </div>
 
-          {/* Resumen financiero tabular */}
+          {/* Resumen financiero tabular + cálculo rápido de devuelta en efectivo */}
           <div className={styles.totalsBox}>
             <div className={styles.totalRow}>
               <span>Subtotal PVP</span>
-              <span className="mono">RD${currencyFmt.format(posSubtotal)}</span>
+              <span className="tabular-nums">RD${currencyFmt.format(posSubtotal)}</span>
             </div>
             <div className={styles.totalRow}>
               <span className="tabular-nums">ITBIS ({Math.round((TAX_RATE || 0.18) * 100)}%)</span>
-              <span className="mono">RD${currencyFmt.format(posTax)}</span>
+              <span className="tabular-nums">RD${currencyFmt.format(posTax)}</span>
             </div>
             <div className={`${styles.totalRow} ${styles.totalFinal}`}>
               <span>A Cobrar Paciente</span>
-              <strong className="mono">RD${currencyFmt.format(posTotal)}</strong>
+              <strong className="tabular-nums">RD${currencyFmt.format(posTotal)}</strong>
             </div>
+
+            {paymentMethod === 'cash' && posItems.length > 0 && (
+              <div className={styles.cashBox}>
+                <div className={styles.cashInputRow}>
+                  <label htmlFor="pos-cash-received" className={styles.cashLabel}>
+                    Efectivo recibido (RD$)
+                  </label>
+                  <input
+                    id="pos-cash-received"
+                    type="text"
+                    inputMode="decimal"
+                    className={`${styles.cashInput} tabular-nums`}
+                    placeholder="0.00"
+                    value={cashReceived}
+                    onChange={e => setCashReceived(e.target.value)}
+                    aria-label="Efectivo recibido en pesos dominicanos (opcional)"
+                  />
+                </div>
+                <div className={styles.cashChangeRow} aria-live="polite">
+                  {cashCalc.hasInput && !cashCalc.valid ? (
+                    <>
+                      <span className={styles.cashChangeLabel}>Devuelta (RD$)</span>
+                      <span className={styles.cashInvalid}>Monto inválido</span>
+                    </>
+                  ) : cashCalc.hasInput && cashCalc.shortfall > 0 ? (
+                    <>
+                      <span className={styles.cashChangeLabel}>Faltante por cubrir</span>
+                      <strong className={`${styles.cashShortfall} tabular-nums`}>
+                        RD${currencyFmt.format(cashCalc.shortfall)}
+                      </strong>
+                    </>
+                  ) : (
+                    <>
+                      <span className={styles.cashChangeLabel}>Devuelta (RD$)</span>
+                      <strong className={`${styles.cashChangeValue} tabular-nums`}>
+                        {cashCalc.hasInput ? `RD$${currencyFmt.format(cashCalc.change)}` : '—'}
+                      </strong>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
           {hasRxInTicket && !staffCanDispenseRx && (

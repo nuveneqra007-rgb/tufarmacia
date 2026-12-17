@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useCallback } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { computeFefoStatus } from '@tufarmacia/shared'
 import PosWorkstation from '../components/PosWorkstation.jsx'
 import InventoryPanel from '../components/InventoryPanel.jsx'
@@ -6,6 +7,7 @@ import Dashboard from '../components/Dashboard.jsx'
 import { adminApi } from '../services/api.js'
 import { useApp } from '../context/AppContext.jsx'
 import { CATEGORIES } from '../data/datos.js'
+import { formatLineCount, formatProductCount } from '../utils/posHelpers.js'
 import {
   IconChart,
   IconPackage,
@@ -131,8 +133,8 @@ function AlertsDrawer({ open, onClose, products, onNavigate }) {
               <IconAlert size={17} />
               <span>Alertas de Stock y FEFO</span>
             </h2>
-            <p className={styles.alertsSub}>
-              <span className="mono">{totalAlerts}</span> incidencias activas en farmacia
+            <p className={`${styles.alertsSub} tabular-nums`}>
+              <strong>{totalAlerts}</strong> {totalAlerts === 1 ? 'incidencia activa' : 'incidencias activas'} en farmacia
             </p>
           </div>
           <button
@@ -596,8 +598,8 @@ function InventorySection() {
               <IconPackage size={17} />
               <span>Catálogo e Inventario de Lotes</span>
             </h2>
-            <p className={`${styles.sectionSub} mono`}>
-              {products.length} productos · {products.filter(p => p.stock === 0).length} sin stock ·{' '}
+            <p className={`${styles.sectionSub} tabular-nums`}>
+              {formatProductCount(products.length)} · {products.filter(p => p.stock === 0).length} sin stock ·{' '}
               {products.filter(p => p.stock > 0 && p.stock <= (p.lowStockThreshold || 15)).length} stock bajo
             </p>
           </div>
@@ -684,14 +686,14 @@ function InventorySection() {
                       </div>
                     </td>
                     <td className="mono" style={{ color: 'var(--ink-tertiary)', fontSize: '0.8rem' }}>{p.sku || '—'}</td>
-                    <td className="mono" style={{ color: 'var(--accent-dark)', fontWeight: 700 }}>
+                    <td className="tabular-nums" style={{ color: 'var(--accent-dark)', fontWeight: 700, whiteSpace: 'nowrap' }}>
                       RD${currencyFmt.format(Number(p.price) || 0)}
                     </td>
                     <td>{getStockBadge(p)}</td>
-                    <td className="mono" style={{ fontSize: '0.78rem', color: 'var(--ink-tertiary)' }}>
+                    <td className="mono" style={{ fontSize: '0.78rem', color: 'var(--ink-tertiary)', whiteSpace: 'nowrap' }}>
                       {getLotCode(p) || '—'}
                     </td>
-                    <td className="mono" style={{ fontSize: '0.79rem', color: expiryColor, fontWeight: fefo.status !== 'safe' ? 600 : 400 }}>
+                    <td className="tabular-nums" style={{ fontSize: '0.8rem', color: expiryColor, fontWeight: fefo.status !== 'safe' ? 600 : 400, whiteSpace: 'nowrap' }}>
                       {expiryRaw ? formatShortDate(expiryRaw) : '—'}
                     </td>
                     <td style={{ fontSize: '0.81rem', color: 'var(--ink-secondary)' }}>{p.proveedor || '—'}</td>
@@ -853,10 +855,10 @@ function OrdersSection() {
                         {o.user_email || ''}
                       </div>
                     </td>
-                    <td className="mono" style={{ fontSize: '0.82rem', color: 'var(--ink-tertiary)' }}>
-                      {o.items?.length || 0} líneas
+                    <td className="tabular-nums" style={{ fontSize: '0.82rem', color: 'var(--ink-tertiary)', whiteSpace: 'nowrap' }}>
+                      {formatLineCount(o.items?.length || 0)}
                     </td>
-                    <td className="mono" style={{ color: 'var(--accent-dark)', fontWeight: 700 }}>
+                    <td className="tabular-nums" style={{ color: 'var(--accent-dark)', fontWeight: 700, whiteSpace: 'nowrap' }}>
                       RD${currencyFmt.format(Number(o.total || 0))}
                     </td>
                     <td>
@@ -1036,7 +1038,7 @@ function ReportsSection() {
 
   const stats = [
     { label: 'Ingresos', value: `RD$${currencyFmt.format(totalRevenue)}`, sub: period === 'today' ? 'hoy' : period === 'week' ? 'esta semana' : period === 'month' ? 'este mes' : 'histórico', color: 'var(--accent-dark)' },
-    { label: 'Pedidos', value: totalOrders, sub: 'órdenes procesadas', color: 'var(--status-rx-dark)' },
+    { label: 'Pedidos', value: totalOrders, sub: totalOrders === 1 ? 'orden procesada' : 'órdenes procesadas', color: 'var(--status-rx-dark)' },
     { label: 'Unidades vendidas', value: totalItems, sub: 'en el período', color: 'var(--accent-dark)' },
     { label: 'Ticket promedio', value: `RD$${currencyFmt.format(avgOrder)}`, sub: 'por orden', color: 'var(--ink-primary)' },
   ]
@@ -1061,11 +1063,11 @@ function ReportsSection() {
 
       <div className={styles.reportKpiGrid}>
         {stats.map(s => (
-          <div key={s.label} className="card" style={{ padding: '16px 18px' }}>
-            <div className="mono" style={{ fontSize: '0.7rem', color: 'var(--ink-tertiary)', fontWeight: 600, marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+          <div key={s.label} className="card" style={{ padding: '14px 16px' }}>
+            <div style={{ fontSize: '0.7rem', color: 'var(--ink-tertiary)', fontWeight: 600, marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
               {s.label}
             </div>
-            <div className="mono" style={{ fontSize: '1.35rem', fontWeight: 700, color: s.color }}>
+            <div className="tabular-nums" style={{ fontSize: '1.28rem', fontWeight: 700, color: s.color, letterSpacing: '-0.02em' }}>
               {s.value}
             </div>
             <div style={{ fontSize: '0.74rem', color: 'var(--ink-tertiary)', marginTop: 4 }}>{s.sub}</div>
@@ -1198,7 +1200,8 @@ function ReportsSection() {
 
 // ── Admin Page (TuFarmacia Consola — ERP y POS) ──────────────────────────────
 export default function Admin() {
-  const { user, products, lowStockProducts, outOfStockProducts } = useApp()
+  const { user, products, lowStockProducts, outOfStockProducts, logout, showToast } = useApp()
+  const navigate = useNavigate()
   const [activeSection, setActiveSection] = useState('pos')
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [alertsDrawerOpen, setAlertsDrawerOpen] = useState(false)
@@ -1226,6 +1229,16 @@ export default function Admin() {
     setMobileNavOpen(false)
   }
 
+  const handleLogout = () => {
+    setMobileNavOpen(false)
+    logout()
+    showToast('Sesión cerrada correctamente', 'blue')
+    navigate('/')
+  }
+
+  const demoTooltip =
+    'Entorno demo controlado: vista de evaluación con datos PII enmascarados y protección contra cambios destructivos en catálogo y usuarios.'
+
   const renderSection = () => {
     switch (activeSection) {
       case 'pos':
@@ -1233,6 +1246,8 @@ export default function Admin() {
           <PosWorkstation
             onNavigateSection={handleSelectSection}
             onOpenAlertsDrawer={() => setAlertsDrawerOpen(true)}
+            isDemo={Boolean(user?.isDemo)}
+            demoTooltip={demoTooltip}
           />
         )
       case 'inventory': return <InventorySection />
@@ -1246,6 +1261,8 @@ export default function Admin() {
           <PosWorkstation
             onNavigateSection={handleSelectSection}
             onOpenAlertsDrawer={() => setAlertsDrawerOpen(true)}
+            isDemo={Boolean(user?.isDemo)}
+            demoTooltip={demoTooltip}
           />
         )
     }
@@ -1264,7 +1281,7 @@ export default function Admin() {
         />
       )}
 
-      {/* Rail izquierdo Deep Cypress (228px fijo en desktop, drawer en <= 1024px) */}
+      {/* Rail izquierdo oscuro (#0F1A17 · 228px fijo en desktop, drawer en <= 1024px) */}
       <aside
         id="consola-sidebar"
         role={mobileNavOpen ? 'dialog' : undefined}
@@ -1310,7 +1327,7 @@ export default function Admin() {
                     <NavIcon size={16} />
                     <span>{item.label}</span>
                     {item.id === 'reports' && totalAlertCount > 0 && (
-                      <span className={`${styles.sidebarBadge} mono`}>{totalAlertCount}</span>
+                      <span className={`${styles.sidebarBadge} tabular-nums`}>{totalAlertCount}</span>
                     )}
                   </button>
                 )
@@ -1329,13 +1346,31 @@ export default function Admin() {
               <div className={styles.sidebarUserRole}>{roleLabel}</div>
             </div>
           </div>
+
+          <div className={styles.sidebarFooterActions}>
+            <Link
+              to="/"
+              className={styles.sidebarStoreLink}
+              onClick={() => setMobileNavOpen(false)}
+            >
+              <span aria-hidden="true">←</span>
+              <span>Ver tienda</span>
+            </Link>
+            <button
+              type="button"
+              className={styles.sidebarLogoutBtn}
+              onClick={handleLogout}
+            >
+              Cerrar sesión
+            </button>
+          </div>
         </div>
       </aside>
 
       {/* Área de trabajo derecha */}
       <div className={styles.workspace}>
-        {/* Barra superior de Consola en tablet/móvil (<= 1024px) */}
-        <div className={styles.mobileConsolaBar}>
+        {/* Barra superior compacta de Consola en tablet/móvil (<= 1024px · 56px) */}
+        <header className={styles.mobileConsolaBar}>
           <button
             type="button"
             className={styles.mobileMenuBtn}
@@ -1344,12 +1379,17 @@ export default function Admin() {
             aria-controls="consola-sidebar"
             aria-label="Abrir navegación de consola"
           >
-            <IconClipboard size={15} />
-            <span>Consola</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
           </button>
+
           <span className={styles.mobileSectionLabel}>
             {SECTION_LABELS[activeSection] || 'Mostrador POS'}
           </span>
+
           <button
             type="button"
             className={styles.mobileAlertBtn}
@@ -1357,17 +1397,34 @@ export default function Admin() {
             aria-label={`Abrir alertas de stock y FEFO (${totalAlertCount})`}
           >
             <IconAlert size={14} />
-            <span>{totalAlertCount}</span>
+            <span className={styles.mobileAlertText}>Alertas Stock</span>
+            <span className={`${styles.mobileAlertCount} tabular-nums`}>{totalAlertCount}</span>
           </button>
-        </div>
+        </header>
 
         <section className={styles.content} aria-label="Área operativa de consola">
-          {user?.isDemo && (
-            <div className={styles.demoNotice} role="status">
-              <IconShield size={15} />
-              <span>
-                <strong>Entorno demo controlado:</strong> vista completa de evaluación con datos PII enmascarados y protección contra cambios destructivos en el catálogo y usuarios.
-              </span>
+          {activeSection !== 'pos' && (
+            <div className={styles.sectionTopBar}>
+              <h1 className={styles.sectionHeading}>
+                {SECTION_LABELS[activeSection] || 'Consola Operativa'}
+              </h1>
+              <div className={styles.sectionTopActions}>
+                {user?.isDemo && (
+                  <span className={styles.demoPill} title={demoTooltip} role="status">
+                    <IconShield size={13} />
+                    <span>Entorno demo controlado</span>
+                  </span>
+                )}
+                <button
+                  type="button"
+                  className={styles.sectionAlertBtn}
+                  onClick={() => setAlertsDrawerOpen(true)}
+                >
+                  <IconAlert size={14} />
+                  <span>Alertas Stock</span>
+                  <span className={`${styles.sectionAlertCount} tabular-nums`}>{totalAlertCount}</span>
+                </button>
+              </div>
             </div>
           )}
           {renderSection()}

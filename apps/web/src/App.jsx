@@ -66,12 +66,15 @@ function ToastContainer() {
 }
 
 export default function App() {
+  const { pathname } = useLocation()
+  const isAdminRoute = pathname.startsWith('/admin')
+
   return (
     <>
       <a href="#main-content" className="skip-link">
         Saltar al contenido principal
       </a>
-      <Navbar />
+      {!isAdminRoute && <Navbar />}
       <ToastContainer />
       <ProductDetailModal />
       <ScrollToTop />
@@ -89,7 +92,7 @@ export default function App() {
           <Route path="*"         element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      <Footer />
+      {!isAdminRoute && <Footer />}
     </>
   )
 }

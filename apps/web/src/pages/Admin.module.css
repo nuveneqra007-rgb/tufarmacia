@@ -5,23 +5,33 @@
    ========================================================================== */
 
 .consolaShell {
+  --erp-sidebar-bg: #0F1A17;
+  --erp-sidebar-soft: #152520;
+  --erp-sidebar-hover: #1B302A;
+  --erp-sidebar-active: #213B34;
+  --erp-sidebar-border: rgba(255, 255, 255, 0.1);
+  --erp-sidebar-ink: #F4F7F6;
+  --erp-sidebar-muted: #9AB0A9;
+
   display: grid;
   grid-template-columns: 228px minmax(0, 1fr);
-  min-height: calc(100vh - 68px);
+  min-height: 100vh;
   background: var(--surface-canvas);
   width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
-/* ── SIDEBAR DEEP CYPRESS (228px FIJO EN DESKTOP) ────────────────────────── */
+/* ── SIDEBAR OSCURO CLÍNICO (#0F1A17 · 228px FIJO EN DESKTOP) ────────────── */
 .sidebar {
-  background: var(--surface-cypress);
-  color: var(--ink-on-dark);
-  border-right: 1px solid var(--border-on-dark);
+  background: var(--erp-sidebar-bg);
+  color: var(--erp-sidebar-ink);
+  border-right: 1px solid var(--erp-sidebar-border);
   display: flex;
   flex-direction: column;
   position: sticky;
-  top: 68px;
-  height: calc(100vh - 68px);
+  top: 0;
+  height: 100vh;
   overflow-y: auto;
   padding: var(--space-4) var(--space-3);
 }
@@ -32,7 +42,7 @@
   justify-content: space-between;
   gap: var(--space-2);
   padding: 0 var(--space-2) var(--space-4);
-  border-bottom: 1px solid var(--border-on-dark);
+  border-bottom: 1px solid var(--erp-sidebar-border);
   margin-bottom: var(--space-4);
 }
 .brandRow {
@@ -56,7 +66,7 @@
   font-family: var(--font-display);
   font-size: 0.92rem;
   font-weight: 700;
-  color: var(--ink-on-dark);
+  color: var(--erp-sidebar-ink);
   letter-spacing: -0.015em;
   line-height: 1.2;
 }
@@ -64,7 +74,7 @@
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   font-weight: 600;
-  color: var(--ink-on-dark-muted);
+  color: var(--erp-sidebar-muted);
   letter-spacing: 0.08em;
   margin-top: 2px;
 }
@@ -74,9 +84,9 @@
   width: 44px;
   height: 44px;
   border-radius: var(--r-sm);
-  border: 1px solid var(--border-on-dark);
-  background: var(--surface-cypress-soft);
-  color: var(--ink-on-dark);
+  border: 1px solid var(--erp-sidebar-border);
+  background: var(--erp-sidebar-soft);
+  color: var(--erp-sidebar-ink);
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
@@ -101,7 +111,7 @@
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--ink-on-dark-muted);
+  color: var(--erp-sidebar-muted);
   padding: 0 10px 6px;
 }
 
@@ -115,17 +125,17 @@
   border-radius: var(--r-sm);
   border: 1px solid transparent;
   background: transparent;
-  color: var(--ink-on-dark-muted);
+  color: var(--erp-sidebar-muted);
   font-size: 0.85rem;
   font-weight: 500;
   text-align: left;
-  transition: background 100ms ease-out, color 100ms ease-out, border-color 100ms ease-out, transform 100ms ease-out;
+  transition: background 160ms cubic-bezier(0.23, 1, 0.32, 1), color 160ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 .sidebarItem:hover {
-  background: var(--surface-cypress-hover);
-  color: var(--ink-on-dark);
+  background: var(--erp-sidebar-hover);
+  color: var(--erp-sidebar-ink);
 }
-.sidebarItem:active { transform: translateY(1px); }
+.sidebarItem:active { transform: scale(0.98); }
 .sidebarActive {
   background: var(--accent);
   color: var(--ink-on-accent);
@@ -155,7 +165,10 @@
 .sidebarFooter {
   margin-top: var(--space-4);
   padding-top: var(--space-3);
-  border-top: 1px solid var(--border-on-dark);
+  border-top: 1px solid var(--erp-sidebar-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .sidebarUser {
@@ -164,16 +177,16 @@
   gap: 10px;
   padding: 10px;
   border-radius: var(--r-sm);
-  background: var(--surface-cypress-soft);
-  border: 1px solid var(--border-on-dark);
+  background: var(--erp-sidebar-soft);
+  border: 1px solid var(--erp-sidebar-border);
 }
 .sidebarUserAvatar {
   width: 34px;
   height: 34px;
   border-radius: var(--r-sm);
-  background: var(--surface-cypress-active);
-  color: var(--ink-on-dark);
-  border: 1px solid var(--border-on-dark);
+  background: var(--erp-sidebar-active);
+  color: var(--erp-sidebar-ink);
+  border: 1px solid var(--erp-sidebar-border);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -185,78 +198,144 @@
 .sidebarUserName {
   font-size: 0.81rem;
   font-weight: 600;
-  color: var(--ink-on-dark);
+  color: var(--erp-sidebar-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .sidebarUserRole {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  color: var(--ink-on-dark-muted);
+  font-size: 0.72rem;
+  color: var(--erp-sidebar-muted);
   margin-top: 2px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* ── BARRA MÓVIL / TABLET DE CONSOLA (<= 1024px) ────────────────────────── */
+.sidebarFooterActions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sidebarStoreLink,
+.sidebarLogoutBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: background 160ms cubic-bezier(0.23, 1, 0.32, 1), color 160ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.sidebarStoreLink {
+  border: 1px solid var(--erp-sidebar-border);
+  background: transparent;
+  color: var(--erp-sidebar-muted);
+}
+.sidebarStoreLink:hover {
+  background: var(--erp-sidebar-hover);
+  color: var(--erp-sidebar-ink);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+.sidebarStoreLink:active { transform: scale(0.98); }
+
+.sidebarLogoutBtn {
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.04);
+  color: #FCA5A5;
+}
+.sidebarLogoutBtn:hover {
+  background: rgba(220, 38, 38, 0.16);
+  border-color: rgba(220, 38, 38, 0.32);
+  color: #FECACA;
+}
+.sidebarLogoutBtn:active { transform: scale(0.98); }
+
+/* ── BARRA MÓVIL / TABLET DE CONSOLA (<= 1024px · 56px FIJA EN TOP: 0) ───── */
 .mobileConsolaBar {
   display: none;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  background: var(--surface-cypress);
-  color: var(--ink-on-dark);
-  border-bottom: 1px solid var(--border-on-dark);
+  gap: 8px;
+  height: 56px;
+  padding: 0 12px;
+  background: var(--erp-sidebar-bg);
+  color: var(--erp-sidebar-ink);
+  border-bottom: 1px solid var(--erp-sidebar-border);
   position: sticky;
-  top: 68px;
+  top: 0;
   z-index: 120;
+  width: 100%;
+  max-width: 100%;
 }
 .mobileMenuBtn {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  justify-content: center;
+  min-width: 44px;
   min-height: 44px;
-  padding: 0 var(--space-3);
+  padding: 0;
   border-radius: var(--r-sm);
-  border: 1px solid var(--border-on-dark);
-  background: var(--surface-cypress-soft);
-  color: var(--ink-on-dark);
-  font-size: 0.84rem;
-  font-weight: 600;
-  transition: background 100ms ease-out, transform 100ms ease-out;
+  border: 1px solid var(--erp-sidebar-border);
+  background: var(--erp-sidebar-soft);
+  color: var(--erp-sidebar-ink);
+  flex-shrink: 0;
+  transition: background 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
-.mobileMenuBtn:active { transform: translateY(1px); }
+.mobileMenuBtn:active { transform: scale(0.96); }
 .mobileSectionLabel {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--ink-on-dark-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--erp-sidebar-ink);
+  letter-spacing: -0.01em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  min-width: 0;
+  flex: 1;
+  text-align: center;
 }
 .mobileAlertBtn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 10px;
   border-radius: var(--r-sm);
-  border: 1px solid var(--status-crit);
+  border: 1px solid rgba(220, 38, 38, 0.45);
+  background: rgba(220, 38, 38, 0.16);
+  color: #FECACA;
+  font-size: 0.76rem;
+  font-weight: 600;
+  flex-shrink: 0;
+  white-space: nowrap;
+  transition: background 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.mobileAlertBtn:active { transform: scale(0.97); }
+.mobileAlertText {
+  display: inline;
+}
+.mobileAlertCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--r-xs);
   background: var(--status-crit);
   color: var(--ink-on-accent);
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  flex-shrink: 0;
-  transition: filter 100ms ease-out, transform 100ms ease-out;
 }
-.mobileAlertBtn:active { transform: translateY(1px); }
 
 .drawerBackdrop {
   position: fixed;
@@ -265,9 +344,11 @@
   z-index: 250;
 }
 
-/* ── ÁREA PRINCIPAL OPERATIVA (FLAT CLINICAL EDITORIAL) ─────────────────── */
+/* ── ÁREA PRINCIPAL OPERATIVA (CLÍNICO SOBRIO) ──────────────────────────── */
 .workspace {
   min-width: 0;
+  width: 100%;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
 }
@@ -276,14 +357,95 @@
   padding: var(--space-5) var(--space-6) var(--space-10);
   min-width: 0;
   width: 100%;
-  max-width: 1360px;
+  max-width: 1440px;
 }
 
-/* Forzar estética estrictamente plana dentro de Consola (cero sombras flotantes) */
+/* Cabecera compacta para módulos secundarios + indicador demo discreto */
+.sectionTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+.sectionHeading {
+  font-family: var(--font-display);
+  font-size: clamp(1.18rem, 1.8vw, 1.42rem);
+  font-weight: 700;
+  color: var(--ink-primary);
+  letter-spacing: -0.02em;
+}
+.sectionTopActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.demoPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-well);
+  color: var(--ink-secondary);
+  font-size: 0.76rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: help;
+}
+.demoPill svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.sectionAlertBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--status-crit-border);
+  background: var(--status-crit-bg);
+  color: var(--status-crit);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sectionAlertBtn:hover { background: var(--status-crit-border); }
+.sectionAlertBtn:active { transform: scale(0.98); }
+.sectionAlertCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--r-xs);
+  background: var(--status-crit);
+  color: var(--ink-on-accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* Forzar estética estrictamente plana y segura en móvil dentro de Consola */
 .content :global(.card) {
   box-shadow: none;
   border-radius: var(--r-sm);
   border-color: var(--border-subtle);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.content :global(.table-wrap) {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* ── DRAWER DE ALERTAS STOCK & FEFO ──────────────────────────────────────── */
@@ -451,6 +613,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
 }
 
 .invHeader {
@@ -634,7 +799,7 @@
 /* ── RESPONSIVE ──────────────────────────────────────────────────────────── */
 @media (max-width: 1024px) {
   .consolaShell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .mobileConsolaBar {
     display: flex;
@@ -650,7 +815,7 @@
     transform: translateX(-100%);
     visibility: hidden;
     pointer-events: none;
-    transition: transform 180ms var(--ease), visibility 180ms var(--ease);
+    transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), visibility 180ms cubic-bezier(0.23, 1, 0.32, 1);
   }
   .sidebarOpen {
     transform: translateX(0);
@@ -660,14 +825,19 @@
   .sidebarCloseBtn {
     display: inline-flex;
   }
+  .sidebarStoreLink,
+  .sidebarLogoutBtn {
+    min-height: 44px;
+  }
   .content {
     padding: var(--space-4) var(--space-4) var(--space-8);
   }
   .reportKpiGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
   .reportCols {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -696,33 +866,14 @@
     min-height: 44px;
     padding: 0 14px;
   }
-}
-
-.demoNotice {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  margin-bottom: var(--space-4);
-  border-radius: var(--r-sm);
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-well);
-  color: var(--ink-secondary);
-  font-size: 0.8125rem;
-  line-height: 1.45;
-}
-.demoNotice svg {
-  color: var(--accent-dark);
-  flex-shrink: 0;
-}
-.demoNotice strong {
-  color: var(--ink-primary);
-  font-weight: 600;
+  .sectionAlertBtn {
+    display: none;
+  }
 }
 
 @media (max-width: 640px) {
   .content {
-    padding: var(--space-3) var(--space-3) var(--space-8);
+    padding: 14px 12px var(--space-8);
   }
   .invHeader {
     flex-direction: column;
@@ -731,14 +882,40 @@
   }
   .invSearch {
     width: 100%;
+    min-width: 0;
   }
   .invSearch input {
     width: 100%;
+    min-width: 0;
+  }
+  .filterSelect {
+    max-width: 100%;
   }
   .modalFormGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .reportKpiGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+@media (max-width: 440px) {
+  .mobileAlertText {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebarItem,
+  .sidebarStoreLink,
+  .sidebarLogoutBtn,
+  .mobileMenuBtn,
+  .mobileAlertBtn,
+  .sectionAlertBtn,
+  .alertsDrawer {
+    transition: none;
+    animation: none;
   }
 }
