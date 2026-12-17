@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { useApp } from '../context/AppContext.jsx'
-import { EDITORIAL_DISPENSARY_IMAGE, FREE_SHIPPING_THRESHOLD } from '../data/datos.js'
+import { FREE_SHIPPING_THRESHOLD } from '../data/datos.js'
 import { formatCurrencyRD } from '../utils/format.js'
 import {
   IconMapPin,
   IconPhone,
   IconMail,
   IconClock,
-  IconStethoscope,
   IconLock,
   IconCheck,
   IconArrowRight,
@@ -16,10 +15,10 @@ import {
 import styles from './Contact.module.css'
 
 const INFO_ITEMS = [
-  { Icon: IconMapPin, label: 'Sede principal', value: 'Av. Independencia 123, Santo Domingo', tone: 'accent', tabular: true },
-  { Icon: IconPhone,  label: 'Atención farmacéutica', value: '(809) 555-0100', tone: 'rx', mono: true },
-  { Icon: IconMail,   label: 'Correo clínico', value: 'hola@tufarmacia.com', tone: 'accent' },
-  { Icon: IconClock,  label: 'Horario de despacho', value: 'Lun–Sáb 8:00–20:00 · Dom 10:00–18:00', tone: 'rx', mono: true },
+  { Icon: IconMapPin, label: 'Sede principal', value: 'Av. Independencia 123, Santo Domingo', tabular: true },
+  { Icon: IconPhone, label: 'Atención farmacéutica', value: '(809) 555-0100', tabular: true },
+  { Icon: IconMail, label: 'Correo clínico', value: 'hola@tufarmacia.com', tabular: false },
+  { Icon: IconClock, label: 'Horario de despacho', value: 'Lun–Sáb 8:00–20:00 · Dom 10:00–18:00', tabular: true },
 ]
 
 const SUBJECTS = [
@@ -67,91 +66,55 @@ export default function Contact() {
 
   return (
     <div className="page-wrapper">
-      <header className={styles.pageHeader}>
-        <div className={styles.eyebrow}>BOTICA EDITORIAL · REGENCIA COLEGIADA</div>
-        <h1 className={styles.pageTitle}>
-          Atención <em>farmacéutica</em> y contacto
-        </h1>
-        <p className={styles.headerSub}>
-          Resolvemos dudas sobre dosificación, interacciones, recetas médicas Rx y entregas en menos de 1 hora.
-        </p>
-      </header>
-
       <div className={styles.layout}>
-        {/* Columna informativa editorial con fotografía de Google Flow */}
+        {/* Columna izquierda: información directa del Regente Farmacéutico */}
         <aside className={styles.infoCol} aria-label="Canales de atención farmacéutica">
-          <figure className={styles.photoCard}>
-            <img
-              src={EDITORIAL_DISPENSARY_IMAGE}
-              alt="Preparados y frascos ámbar del laboratorio de TuFarmacia"
-            />
-            <figcaption className={styles.photoCaption}>
-              <span className="mono">BOTICA CENTRAL · SANTO DOMINGO</span>
-              <span className="badge badge-green tabular-nums">Respuesta &lt; 1 h</span>
-            </figcaption>
-          </figure>
-
-          <div className={`card ${styles.infoIntro}`}>
-            <div className={styles.introHeader}>
-              <div className={styles.introIcon}>
-                <IconStethoscope size={19} />
-              </div>
-              <h2 className={styles.infoTitle}>Orientación farmacéutica</h2>
-            </div>
-            <p className={styles.infoDesc}>
-              Nuestro equipo de farmacéuticos colegiados está disponible para asesorarte sobre medicamentos,
-              presentaciones, conservación en cadena de frío y validación de prescripciones.
+          <header className={styles.pageHeader}>
+            <h1 className={styles.pageTitle}>Atención con Regente Farmacéutico</h1>
+            <p className={styles.headerSub}>
+              Orientación profesional sobre dosificación, interacciones, recetas médicas Rx y entregas en Santo Domingo.
             </p>
-            <div className={styles.tagRow}>
-              <span className="badge badge-green">
-                <IconCheck size={12} />
-                <span>Farmacia autorizada</span>
-              </span>
-              <span className="badge badge-blue">
-                <IconShield size={12} />
-                <span>Confidencialidad clínica</span>
-              </span>
-            </div>
-          </div>
+          </header>
 
           <div className={`card ${styles.infoItemsCard}`}>
             {INFO_ITEMS.map(item => {
               const ItemIcon = item.Icon
               return (
                 <div key={item.label} className={styles.infoItem}>
-                  <div className={`${styles.infoIcon} ${item.tone === 'accent' ? styles.infoIconAccent : styles.infoIconRx}`}>
+                  <div className={styles.infoIcon}>
                     <ItemIcon size={17} />
                   </div>
-                  <div style={{ minWidth: 0 }}>
+                  <div className={styles.infoBody}>
                     <div className={styles.infoLabel}>{item.label}</div>
-                    <div className={`${styles.infoValue} ${item.mono ? 'mono' : item.tabular ? 'tabular-nums' : ''}`}>{item.value}</div>
+                    <div className={`${styles.infoValue} ${item.tabular ? 'tabular-nums' : ''}`}>
+                      {item.value}
+                    </div>
                   </div>
                 </div>
               )
             })}
           </div>
 
-          <div className={styles.coverageCard}>
+          <div className={`card ${styles.coverageCard}`}>
             <div className={styles.coverageHeader}>
               <IconShield size={16} />
-              <span>Cobertura de entregas</span>
+              <span>Cobertura y respaldo clínico</span>
             </div>
-            <p className={styles.coverageDesc}>
-              Despacho express el mismo día en Gran Santo Domingo (Piantini, Naco, Bella Vista, Gazcue y zonas aledañas).
-              Envíos nacionales en 24–48 h.
+            <p className={`${styles.coverageDesc} tabular-nums`}>
+              Despacho el mismo día en Gran Santo Domingo (2–4 h) y envíos nacionales en 24–48 h, bajo supervisión de farmacéuticos colegiados.
             </p>
           </div>
         </aside>
 
-        {/* Formulario de consulta */}
+        {/* Columna derecha: formulario clínico */}
         <section className={`card ${styles.formCard}`} aria-label="Formulario de consulta farmacéutica">
           <h2 className={styles.formTitle}>Envíanos tu consulta</h2>
-          <p className={styles.formSub}>Completa el formulario y un regente te responderá directamente a tu correo.</p>
+          <p className={styles.formSub}>Un regente farmacéutico responderá directamente a tu correo.</p>
 
           {sent && (
             <div className={styles.successAlert} role="status">
               <IconCheck size={16} />
-              <span>Mensaje enviado correctamente. Revisa tu bandeja en las próximas horas.</span>
+              <span>Consulta enviada correctamente. Recibirás respuesta en tu correo en breve.</span>
             </div>
           )}
 
@@ -201,8 +164,7 @@ export default function Contact() {
               <label htmlFor="cnt-message" className="form-label">Mensaje *</label>
               <textarea
                 id="cnt-message"
-                className={`form-input ${errors.message ? 'error' : ''}`}
-                style={{ minHeight: 140, resize: 'vertical' }}
+                className={`form-input ${styles.textareaField} ${errors.message ? 'error' : ''}`}
                 placeholder="Describe tu consulta aquí (mínimo 10 caracteres)..."
                 value={form.message}
                 onChange={set('message')}
@@ -210,7 +172,7 @@ export default function Contact() {
               />
               <div className={styles.messageFoot}>
                 {errors.message ? <div className="form-error">{errors.message}</div> : <div />}
-                <span className="mono" style={{ fontSize: '0.73rem', color: 'var(--ink-tertiary)' }}>
+                <span className={`${styles.charCount} tabular-nums`}>
                   {form.message.length} caracteres
                 </span>
               </div>
@@ -234,7 +196,6 @@ export default function Contact() {
       {/* Preguntas frecuentes */}
       <section className={styles.faqSection} aria-label="Preguntas frecuentes">
         <div className={styles.faqHeader}>
-          <div className={styles.eyebrow}>INFORMACIÓN AL PACIENTE</div>
           <h2 className={styles.faqTitle}>Preguntas frecuentes</h2>
         </div>
         <div className={styles.faqGrid}>

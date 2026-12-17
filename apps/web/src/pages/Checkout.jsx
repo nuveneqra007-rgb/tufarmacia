@@ -19,43 +19,42 @@ import {
 import styles from './Checkout.module.css'
 
 const STEPS = [
-  { id: 0, num: '01', label: 'Entrega y Rx' },
-  { id: 1, num: '02', label: 'Pago' },
-  { id: 2, num: '03', label: 'Confirmación' },
+  { id: 0, num: '1', label: 'Envío y Receta' },
+  { id: 1, num: '2', label: 'Pago' },
+  { id: 2, num: '3', label: 'Confirmar' },
 ]
 
 function StepIndicator({ current }) {
   return (
     <ol className={styles.stepsWrap} aria-label="Progreso del checkout">
-      {STEPS.map((s, i) => (
-        <li
-          key={s.id}
-          className={styles.step}
-          aria-current={i === current ? 'step' : undefined}
-        >
-          <div className={`${styles.stepInner} ${i === current ? styles.stepActive : ''} ${i < current ? styles.stepDone : ''}`}>
-            <div className={styles.stepNum}>
-              {i < current ? <IconCheck size={14} /> : <span className="mono">{s.num}</span>}
+      {STEPS.map((s, i) => {
+        const isActive = i === current
+        const isDone = i < current
+        return (
+          <li
+            key={s.id}
+            className={styles.step}
+            aria-current={isActive ? 'step' : undefined}
+          >
+            <div className={`${styles.stepPill} ${isActive ? styles.stepActive : ''} ${isDone ? styles.stepDone : ''}`}>
+              <span className={`${styles.stepNum} tabular-nums`}>
+                {isDone ? <IconCheck size={13} /> : s.num}
+              </span>
+              <span className={styles.stepLabel}>{s.label}</span>
             </div>
-            <span className={styles.stepLabel}>{s.label}</span>
-          </div>
-          {i < STEPS.length - 1 && (
-            <div className={`${styles.stepLine} ${i < current ? styles.stepLineDone : ''}`} aria-hidden="true" />
-          )}
-        </li>
-      ))}
+            {i < STEPS.length - 1 && (
+              <div className={`${styles.stepLine} ${isDone ? styles.stepLineDone : ''}`} aria-hidden="true" />
+            )}
+          </li>
+        )
+      })}
     </ol>
   )
 }
 
-function OrderSidebar({ cart, cartSubtotal, cartTax, shipping, grandTotal, taxPct }) {
+function SummaryContent({ cart, cartSubtotal, cartTax, shipping, grandTotal, taxPct }) {
   return (
-    <aside className={`card ${styles.orderSummary}`} aria-label="Resumen del pedido">
-      <div className={styles.summaryTitle}>
-        <IconPackage size={16} />
-        <span>Resumen del pedido</span>
-      </div>
-
+    <>
       <div className={styles.summaryItemsList}>
         {cart.map(i => (
           <div key={i.id} className={styles.summaryItem}>
@@ -67,10 +66,10 @@ function OrderSidebar({ cart, cartSubtotal, cartTax, shipping, grandTotal, taxPc
               )}
             </div>
             <div className={styles.summaryItemName}>
-              <span className="tabular-nums">{i.name}</span>
-              <span className={`${styles.summaryItemQty} mono`}>× {i.qty}</span>
+              <span>{i.name}</span>
+              <span className={`${styles.summaryItemQty} tabular-nums`}>× {i.qty}</span>
             </div>
-            <span className={`${styles.summaryItemPrice} mono`}>
+            <span className={`${styles.summaryItemPrice} tabular-nums`}>
               {formatCurrencyRD(i.price * i.qty)}
             </span>
           </div>
@@ -81,15 +80,15 @@ function OrderSidebar({ cart, cartSubtotal, cartTax, shipping, grandTotal, taxPc
 
       <div className={styles.summaryRow}>
         <span>Subtotal</span>
-        <span className="mono">{formatCurrencyRD(cartSubtotal)}</span>
+        <span className="tabular-nums">{formatCurrencyRD(cartSubtotal)}</span>
       </div>
       <div className={styles.summaryRow}>
         <span className="tabular-nums">ITBIS ({taxPct}%)</span>
-        <span className="mono">{formatCurrencyRD(cartTax)}</span>
+        <span className="tabular-nums">{formatCurrencyRD(cartTax)}</span>
       </div>
       <div className={styles.summaryRow}>
         <span>Envío estándar</span>
-        <span className={`mono ${shipping === 0 ? styles.freeShipping : ''}`}>
+        <span className={`tabular-nums ${shipping === 0 ? styles.freeShipping : ''}`}>
           {shipping === 0 ? 'Gratis' : formatCurrencyRD(shipping)}
         </span>
       </div>
@@ -98,9 +97,54 @@ function OrderSidebar({ cart, cartSubtotal, cartTax, shipping, grandTotal, taxPc
 
       <div className={styles.summaryTotal}>
         <span>Total</span>
-        <span className={`${styles.summaryTotalAmt} mono`}>{formatCurrencyRD(grandTotal)}</span>
+        <span className={`${styles.summaryTotalAmt} tabular-nums`}>{formatCurrencyRD(grandTotal)}</span>
       </div>
+    </>
+  )
+}
+
+function OrderSidebar(props) {
+  return (
+    <aside className={`card ${styles.orderSummary}`} aria-label="Resumen del pedido">
+      <div className={styles.summaryTitle}>
+        <IconPackage size={16} />
+        <span>Resumen del pedido</span>
+      </div>
+      <SummaryContent {...props} />
     </aside>
+  )
+}
+
+function MobileOrderSummary(props) {
+  return (
+    <details className={`card ${styles.mobileSummary}`}>
+      <summary className={styles.mobileSummaryTrigger}>
+        <span className={styles.mobileSummaryLeft}>
+          <IconPackage size={15} />
+          <span>Resumen del pedido ({props.cart.length})</span>
+        </span>
+        <span className={styles.mobileSummaryRight}>
+          <strong className="tabular-nums">{formatCurrencyRD(props.grandTotal)}</strong>
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={styles.mobileSummaryChevron}
+            aria-hidden="true"
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </span>
+      </summary>
+      <div className={styles.mobileSummaryBody}>
+        <SummaryContent {...props} />
+      </div>
+    </details>
   )
 }
 
@@ -255,7 +299,7 @@ export default function Checkout() {
         <div className={styles.successWrap}>
           <div className={`card ${styles.successCard}`}>
             <div className={styles.successIcon}>
-              <IconCheck size={28} />
+              <IconCheck size={26} />
             </div>
             <h1 className={styles.successTitle}>Pedido confirmado</h1>
             <div className={`${styles.successOrderId} mono`}>
@@ -264,21 +308,25 @@ export default function Checkout() {
             </div>
             <p className={styles.successMsg}>
               Recibimos tu solicitud. Nuestro equipo farmacéutico verificará el despacho y se comunicará al{' '}
-              <strong className="mono">{address.phone}</strong> para coordinar la entrega en{' '}
+              <strong className="tabular-nums">{address.phone}</strong> para coordinar la entrega en{' '}
               <strong>{address.sector}, {address.city}</strong>.
             </p>
             <div className={styles.successDetails}>
               {[
-                ['Total facturado', formatCurrencyRD(receiptTotal)],
-                ['Método de pago', receiptMethod === 'card' ? `Tarjeta ****${payment.cardNumber.replace(/\s/g, '').slice(-4)}` : 'Efectivo contra entrega'],
-                ['Dirección', `${address.address}, ${address.sector}`],
-                ...(completedOrder.prescriptionRef ? [['Receta médica (Rx)', completedOrder.prescriptionRef]] : []),
-                ['Tiempo estimado', 'Hoy · 2–4 horas'],
-                ['Estado', completedOrder.status || 'Pendiente'],
-              ].map(([k, v]) => (
-                <div key={k} className={styles.successDetailRow}>
-                  <span>{k}</span>
-                  <strong className="mono">{v}</strong>
+                { label: 'Total facturado', value: formatCurrencyRD(receiptTotal), isMono: false },
+                {
+                  label: 'Método de pago',
+                  value: receiptMethod === 'card' ? `Tarjeta ****${payment.cardNumber.replace(/\s/g, '').slice(-4)}` : 'Efectivo contra entrega',
+                  isMono: false,
+                },
+                { label: 'Dirección', value: `${address.address}, ${address.sector}`, isMono: false },
+                ...(completedOrder.prescriptionRef ? [{ label: 'Receta médica (Rx)', value: completedOrder.prescriptionRef, isMono: true }] : []),
+                { label: 'Tiempo estimado', value: 'Hoy · 2–4 horas', isMono: false },
+                { label: 'Estado', value: completedOrder.status || 'Pendiente', isMono: false },
+              ].map(row => (
+                <div key={row.label} className={styles.successDetailRow}>
+                  <span>{row.label}</span>
+                  <strong className={row.isMono ? 'mono' : 'tabular-nums'}>{row.value}</strong>
                 </div>
               ))}
             </div>
@@ -295,21 +343,27 @@ export default function Checkout() {
   return (
     <div className="page-wrapper">
       <header className={styles.pageHeader}>
-        <div className={styles.eyebrow}>BOTICA EDITORIAL · VALIDACIÓN Y DESPACHO</div>
-        <h1 className={styles.pageTitle}>
-          Finalizar <em>pedido</em>
-        </h1>
-        <p className={`${styles.headerSub} mono`}>
-          {cart.length} {cart.length === 1 ? 'línea' : 'líneas'} · {formatCurrencyRD(grandTotal)} total (incl. ITBIS {taxPct}%)
+        <h1 className={styles.pageTitle}>Finalizar pedido</h1>
+        <p className={`${styles.headerSub} tabular-nums`}>
+          {cart.length} {cart.length === 1 ? 'producto' : 'productos'} · {formatCurrencyRD(grandTotal)} total (incl. ITBIS {taxPct}%)
         </p>
       </header>
 
       <StepIndicator current={step} />
 
+      <MobileOrderSummary
+        cart={cart}
+        cartSubtotal={cartSubtotal}
+        cartTax={cartTax}
+        shipping={shipping}
+        grandTotal={grandTotal}
+        taxPct={taxPct}
+      />
+
       <div className={styles.layout}>
         <div className={`card ${styles.formCard}`}>
           {step === 0 && (
-            <div>
+            <div className={styles.stepPane}>
               <h2 className={styles.stepTitle}>
                 <IconMapPin size={18} />
                 <span>Dirección de entrega</span>
@@ -331,7 +385,7 @@ export default function Checkout() {
                   <label htmlFor="chk-phone" className="form-label">Teléfono *</label>
                   <input
                     id="chk-phone"
-                    className={`form-input mono ${errors.phone ? 'error' : ''}`}
+                    className={`form-input tabular-nums ${errors.phone ? 'error' : ''}`}
                     value={address.phone}
                     onChange={setAddr('phone')}
                     placeholder="809-555-0000"
@@ -412,7 +466,7 @@ export default function Checkout() {
           )}
 
           {step === 1 && (
-            <div>
+            <div className={styles.stepPane}>
               <h2 className={styles.stepTitle}>
                 <IconCreditCard size={18} />
                 <span>Método de pago</span>
@@ -436,7 +490,7 @@ export default function Checkout() {
                       <div className={styles.payMethodIcon}>
                         <IconComp size={18} />
                       </div>
-                      <div>
+                      <div className={styles.payMethodText}>
                         <div className={styles.payMethodTitle}>{m.label}</div>
                         <div className={styles.payMethodSub}>{m.sub}</div>
                       </div>
@@ -451,7 +505,7 @@ export default function Checkout() {
                     <label htmlFor="chk-card-num" className="form-label">Número de tarjeta</label>
                     <input
                       id="chk-card-num"
-                      className={`form-input mono ${errors.cardNumber ? 'error' : ''}`}
+                      className={`form-input tabular-nums ${errors.cardNumber ? 'error' : ''}`}
                       value={payment.cardNumber}
                       onChange={e => setPay('cardNumber')({ target: { value: formatCard(e.target.value) } })}
                       placeholder="0000 0000 0000 0000"
@@ -477,7 +531,7 @@ export default function Checkout() {
                       <label htmlFor="chk-card-exp" className="form-label">Vencimiento</label>
                       <input
                         id="chk-card-exp"
-                        className={`form-input mono ${errors.expiry ? 'error' : ''}`}
+                        className={`form-input tabular-nums ${errors.expiry ? 'error' : ''}`}
                         value={payment.expiry}
                         onChange={e => {
                           let v = e.target.value.replace(/\D/g, '')
@@ -494,7 +548,7 @@ export default function Checkout() {
                       <label htmlFor="chk-card-cvv" className="form-label">CVV</label>
                       <input
                         id="chk-card-cvv"
-                        className={`form-input mono ${errors.cvv ? 'error' : ''}`}
+                        className={`form-input tabular-nums ${errors.cvv ? 'error' : ''}`}
                         value={payment.cvv}
                         onChange={e => setPay('cvv')({ target: { value: e.target.value.replace(/\D/g, '').slice(0, 4) } })}
                         placeholder="•••"
@@ -518,7 +572,7 @@ export default function Checkout() {
                   <div>
                     <strong>Pago en efectivo contra entrega</strong>
                     <p>
-                      Prepara el monto exacto de <strong className="mono">{formatCurrencyRD(grandTotal)}</strong> al momento de recibir tu pedido.
+                      Prepara el monto exacto de <strong className="tabular-nums">{formatCurrencyRD(grandTotal)}</strong> al momento de recibir tu pedido.
                     </p>
                   </div>
                 </div>
@@ -527,7 +581,7 @@ export default function Checkout() {
           )}
 
           {step === 2 && (
-            <div>
+            <div className={styles.stepPane}>
               <h2 className={styles.stepTitle}>
                 <IconClipboard size={18} />
                 <span>Confirmar pedido</span>
@@ -536,7 +590,7 @@ export default function Checkout() {
                 <div className={styles.reviewBlock}>
                   <h3>Entrega</h3>
                   <p>
-                    <strong>{address.name}</strong> · <span className="mono">{address.phone}</span>
+                    <strong>{address.name}</strong> · <span className="tabular-nums">{address.phone}</span>
                   </p>
                   <p>{address.address}, {address.sector}, {address.city}</p>
                   {hasRxItems && (
@@ -562,9 +616,9 @@ export default function Checkout() {
                       <div key={i.id} className={styles.reviewItem}>
                         <span className="tabular-nums">
                           {i.name}{' '}
-                          <span className="mono" style={{ color: 'var(--ink-tertiary)' }}>× {i.qty}</span>
+                          <span className={styles.reviewQty}>× {i.qty}</span>
                         </span>
-                        <span className="mono">{formatCurrencyRD(i.price * i.qty)}</span>
+                        <span className="tabular-nums">{formatCurrencyRD(i.price * i.qty)}</span>
                       </div>
                     ))}
                   </div>

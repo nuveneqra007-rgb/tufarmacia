@@ -36,7 +36,7 @@ export default function Cart() {
       removeFromCart(item.id)
       setRemovingId(null)
       showToast(`${item.name} eliminado del carrito`, 'red')
-    }, 200)
+    }, 160)
   }
 
   const handleCheckout = () => {
@@ -69,14 +69,11 @@ export default function Cart() {
   return (
     <div className="page-wrapper">
       <header className={styles.topRow}>
-        <div>
-          <div className={styles.eyebrow}>BOTICA EDITORIAL · PREPARACIÓN DE DESPACHO</div>
-          <h1 className={styles.pageTitle}>
-            Carrito de <em>dispensación</em>
-          </h1>
-          <p className={`${styles.topSub} tabular-nums`}>
-            {cartCount} {cartCount === 1 ? 'unidad seleccionada' : 'unidades seleccionadas'}
-          </p>
+        <div className={styles.titleGroup}>
+          <h1 className={styles.pageTitle}>Tu carrito</h1>
+          <span className={`${styles.topCount} tabular-nums`}>
+            {cartCount} {cartCount === 1 ? 'unidad' : 'unidades'}
+          </span>
         </div>
         <button
           type="button"
@@ -88,50 +85,71 @@ export default function Cart() {
         </button>
       </header>
 
+      <div className={styles.shippingStrip} aria-label="Progreso para envío gratuito">
+        <div className={styles.shippingMeta}>
+          {remainingForFree > 0 ? (
+            <span className="tabular-nums">
+              Agrega <strong>{formatCurrencyRD(remainingForFree)}</strong> más para obtener envío estándar gratis.
+            </span>
+          ) : (
+            <span className={styles.shippingUnlocked}>
+              Envío estándar gratis incluido en este pedido.
+            </span>
+          )}
+          <span className={`${styles.shippingPct} tabular-nums`}>{Math.round(freeProgress)}%</span>
+        </div>
+        <div className={styles.shippingBar}>
+          <div className={styles.shippingBarFill} style={{ width: `${freeProgress}%` }} />
+        </div>
+      </div>
+
+      {hasRxItems && (
+        <div className={styles.rxBanner} role="status">
+          <IconShield size={16} />
+          <span>
+            Tu pedido incluye medicamentos con Receta Rx. Podrás registrar tu referencia de receta en el siguiente paso.
+          </span>
+        </div>
+      )}
+
       <div className={styles.layout}>
         <section className={`card ${styles.cartCard}`} aria-label="Productos en tu carrito">
           <div className={styles.cartHeader}>
             <h2>Productos seleccionados</h2>
-            <span className={`${styles.lineCount} mono`}>
-              {cart.length} {cart.length === 1 ? 'línea' : 'líneas'}
+            <span className={`${styles.lineCount} tabular-nums`}>
+              {cart.length} {cart.length === 1 ? 'producto' : 'productos'}
             </span>
           </div>
 
           {cart.map(item => {
             const liveProd = products.find(p => p.id === item.id)
             const liveStock = liveProd ? liveProd.stock : (item.stock ?? 99)
+            const dciLine = liveProd?.activeIngredient || item.activeIngredient || item.cat
             return (
               <div
                 key={item.id}
                 className={`${styles.item} ${removingId === item.id ? styles.itemRemoving : ''}`}
               >
-                <div className={styles.itemImg}>
-                  {item.image ? (
-                    <img src={item.image} alt={item.name} referrerPolicy="no-referrer" />
-                  ) : (
-                    <IconPill size={18} />
-                  )}
-                </div>
-
-                <div className={styles.itemInfo}>
-                  <div className={`${styles.itemName} tabular-nums`}>{item.name}</div>
-                  <div className={styles.itemMeta}>
-                    <span>{item.cat}</span>
-                    {item.sku && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span className="mono">{item.sku}</span>
-                      </>
-                    )}
-                    {item.requiresPrescription && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span className={styles.rxTag}>Receta Rx</span>
-                      </>
+                <div className={styles.itemMain}>
+                  <div className={styles.itemImg}>
+                    {item.image ? (
+                      <img src={item.image} alt={item.name} referrerPolicy="no-referrer" />
+                    ) : (
+                      <IconPill size={20} />
                     )}
                   </div>
-                  <div className={`${styles.itemPrice} mono`}>
-                    {formatCurrencyRD(item.price)} c/u
+
+                  <div className={styles.itemInfo}>
+                    <div className={styles.itemTitleRow}>
+                      <div className={styles.itemName}>{item.name}</div>
+                      {item.requiresPrescription && (
+                        <span className={styles.rxBadge}>Receta Rx</span>
+                      )}
+                    </div>
+                    <div className={styles.itemDci}>{dciLine}</div>
+                    <div className={`${styles.itemPrice} tabular-nums`}>
+                      {formatCurrencyRD(item.price)} c/u
+                    </div>
                   </div>
                 </div>
 
@@ -143,9 +161,9 @@ export default function Cart() {
                       onClick={() => changeQty(item.id, -1)}
                       aria-label={`Reducir cantidad de ${item.name}`}
                     >
-                      <IconMinus size={13} />
+                      <IconMinus size={14} />
                     </button>
-                    <span className={`${styles.qtyNum} mono`} aria-live="polite">{item.qty}</span>
+                    <span className={`${styles.qtyNum} tabular-nums`} aria-live="polite">{item.qty}</span>
                     <button
                       type="button"
                       className={styles.qtyBtn}
@@ -159,11 +177,11 @@ export default function Cart() {
                       disabled={item.qty >= liveStock}
                       aria-label={`Aumentar cantidad de ${item.name}`}
                     >
-                      <IconPlus size={13} />
+                      <IconPlus size={14} />
                     </button>
                   </div>
 
-                  <div className={`${styles.itemTotal} mono`}>
+                  <div className={`${styles.itemTotal} tabular-nums`}>
                     {formatCurrencyRD(item.price * item.qty)}
                   </div>
 
@@ -186,43 +204,25 @@ export default function Cart() {
             <h2 className={styles.summaryTitle}>Resumen del pedido</h2>
 
             <div className={styles.summaryRow}>
-              <span className="tabular-nums">Subtotal ({cartCount} uds.)</span>
-              <span className="mono">{formatCurrencyRD(cartSubtotal)}</span>
+              <span className="tabular-nums">Subtotal ({cartCount} {cartCount === 1 ? 'ud.' : 'uds.'})</span>
+              <span className="tabular-nums">{formatCurrencyRD(cartSubtotal)}</span>
             </div>
             <div className={styles.summaryRow}>
               <span className="tabular-nums">ITBIS ({taxPct}%)</span>
-              <span className="mono">{formatCurrencyRD(cartTax)}</span>
+              <span className="tabular-nums">{formatCurrencyRD(cartTax)}</span>
             </div>
             <div className={styles.summaryRow}>
               <span>Envío estándar</span>
-              <span className={`mono ${shipping === 0 ? styles.freeShipping : ''}`}>
+              <span className={`tabular-nums ${shipping === 0 ? styles.freeShipping : ''}`}>
                 {shipping === 0 ? 'Gratis' : formatCurrencyRD(shipping)}
               </span>
             </div>
-
-            {remainingForFree > 0 && (
-              <div className={styles.shippingHint}>
-                <div className={styles.shippingHintText}>
-                  Agrega <strong className="mono">{formatCurrencyRD(remainingForFree)}</strong> más para envío sin costo.
-                </div>
-                <div className={styles.shippingBar}>
-                  <div className={styles.shippingBarFill} style={{ width: `${freeProgress}%` }} />
-                </div>
-              </div>
-            )}
-
-            {hasRxItems && (
-              <div className={styles.rxHint}>
-                <IconShield size={15} />
-                <span>Tu pedido incluye medicamentos Rx; se solicitará referencia de receta en el checkout.</span>
-              </div>
-            )}
 
             <div className={styles.divider} />
 
             <div className={styles.totalRow}>
               <span>Total estimado</span>
-              <span className={`${styles.totalAmt} mono`}>
+              <span className={`${styles.totalAmt} tabular-nums`}>
                 {formatCurrencyRD(grandTotal)}
               </span>
             </div>
@@ -234,7 +234,7 @@ export default function Cart() {
                   <Link to="/login" className={styles.loginInlineLink}>
                     Inicia sesión
                   </Link>{' '}
-                  para finalizar tu despacho.
+                  para finalizar tu compra.
                 </span>
               </div>
             )}

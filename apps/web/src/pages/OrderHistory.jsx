@@ -52,17 +52,14 @@ export default function OrderHistory() {
   return (
     <div className="page-wrapper">
       <header className={styles.header}>
-        <div className={styles.eyebrow}>BOTICA EDITORIAL · SEGUIMIENTO DE DESPACHOS</div>
-        <h1 className={styles.pageTitle}>
-          Historial de <em>pedidos</em>
-        </h1>
+        <h1 className={styles.pageTitle}>Mis pedidos</h1>
         <p className={`${styles.headerSub} tabular-nums`}>
           {myOrders.length} {myOrders.length === 1 ? 'pedido registrado' : 'pedidos registrados'}
         </p>
       </header>
 
       <div className={styles.list}>
-        {myOrders.map((order, idx) => {
+        {myOrders.map((order) => {
           const cfg = STATUS_CONFIG[order.status] || STATUS_CONFIG.Pendiente
           const StatusIcon = cfg.Icon
           const visibleItems = order.items?.slice(0, 3) || []
@@ -73,10 +70,9 @@ export default function OrderHistory() {
             <article
               key={order.order_number || order.id}
               className={`card ${styles.orderCard}`}
-              style={{ animationDelay: `${idx * 40}ms` }}
             >
               <div className={styles.orderTop}>
-                <div>
+                <div className={styles.orderIdent}>
                   <div className={`${styles.orderId} mono`}>{order.order_number || order.id}</div>
                   <div className={`${styles.orderDate} tabular-nums`}>
                     {new Date(order.date || order.created_at).toLocaleDateString('es-DO', {
@@ -115,13 +111,13 @@ export default function OrderHistory() {
                     <button
                       type="button"
                       onClick={() => {
-                        showToast('Preparando comprobante para impresión...', 'blue')
+                        showToast('Preparando factura para impresión...', 'blue')
                         window.print()
                       }}
                       className={styles.invoiceBtn}
                     >
                       <IconFileText size={13} />
-                      <span>Comprobante</span>
+                      <span>Factura PDF</span>
                     </button>
                   )}
                 </div>
@@ -151,14 +147,14 @@ export default function OrderHistory() {
                               <IconPill size={13} />
                             )}
                           </div>
-                          <span className="tabular-nums">
+                          <span className={`${styles.itemName} tabular-nums`}>
                             {item.name}{' '}
-                            <span className="mono" style={{ color: 'var(--ink-tertiary)', fontSize: '0.78rem' }}>
-                              × {item.qty}
-                            </span>
+                            <span className={styles.itemQty}>× {item.qty}</span>
                           </span>
                         </div>
-                        <span className="mono">{formatCurrencyRD(item.price * item.qty)}</span>
+                        <span className={`${styles.itemAmount} tabular-nums`}>
+                          {formatCurrencyRD(item.price * item.qty)}
+                        </span>
                       </div>
                     )
                   })}
@@ -181,7 +177,7 @@ export default function OrderHistory() {
                 </div>
                 <div className={styles.totalBlock}>
                   <span className={styles.totalLabel}>Total</span>
-                  <span className={`${styles.totalAmt} mono`}>
+                  <span className={`${styles.totalAmt} tabular-nums`}>
                     {formatCurrencyRD(order.total || 0)}
                   </span>
                 </div>

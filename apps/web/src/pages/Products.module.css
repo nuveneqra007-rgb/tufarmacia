@@ -143,13 +143,15 @@
   flex-wrap: wrap;
 }
 
-/* Select limpio con una sola flecha SVG personalizada y una sola línea */
+/* Select limpio con una sola flecha SVG personalizada y texto centrado en una sola línea */
 .selectControl {
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
   height: 44px;
+  line-height: normal;
   padding: 0 34px 0 12px;
+  vertical-align: middle;
   border: 1px solid var(--border-strong);
   border-radius: 8px;
   background-color: var(--surface-card);
@@ -167,6 +169,9 @@
   outline: none;
   cursor: pointer;
   transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+}
+.selectControl::-ms-expand {
+  display: none;
 }
 .selectControl:hover {
   border-color: var(--ink-muted);
