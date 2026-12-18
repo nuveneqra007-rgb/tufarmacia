@@ -56,7 +56,8 @@ const getProducts = async (req, res, next) => {
     const params = []
     const conditions = []
 
-    if (active === 'true') {
+    const staffViewer = isStaffRole(req.user?.role)
+    if (!staffViewer || active === 'true') {
       conditions.push(`is_active = TRUE`)
     }
     if (search) {

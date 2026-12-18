@@ -31,9 +31,9 @@ const allowedOrigins = new Set([
   ...configuredOrigins,
   'https://tufarmacia.devs.surf',
   'https://tufarmacia-01.vercel.app',
-  'http://localhost:3000',
-  'http://localhost:5173',
-  'http://localhost:5174',
+  ...(process.env.NODE_ENV !== 'production'
+    ? ['http://localhost:3000', 'http://localhost:5173', 'http://localhost:5174']
+    : []),
 ])
 
 // ── Seguridad HTTP (Helmet estricto) ─────────────────────────────────────────

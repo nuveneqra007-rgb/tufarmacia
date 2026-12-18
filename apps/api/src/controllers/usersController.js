@@ -51,18 +51,45 @@ const getUsers = async (req, res, next) => {
   }
 }
 
+const ROLE_RANK = {
+  user: 1,
+  empleado: 2,
+  farmaceutico: 3,
+  admin: 4,
+  super_admin: 5,
+}
+
 // ── PATCH /api/admin/users/:id/toggle ────────────────────────────────────────
 const toggleUserStatus = async (req, res, next) => {
   try {
+    const actorRank = ROLE_RANK[req.user?.role] || 0
+    if (actorRank < ROLE_RANK.admin) {
+      return res.status(403).json({
+        error: 'Acceso denegado: solo administradores pueden suspender o reactivar cuentas',
+      })
+    }
     if (req.params.id === req.user.id) {
       return res.status(400).json({ error: 'No puedes suspender tu propia cuenta' })
     }
+
+    const { rows: [target] } = await query(
+      'SELECT id, role FROM users WHERE id = $1',
+      [req.params.id]
+    )
+    if (!target) return res.status(404).json({ error: 'Usuario no encontrado' })
+
+    const targetRank = ROLE_RANK[target.role] || 0
+    if (targetRank >= actorRank) {
+      return res.status(403).json({
+        error: 'No tienes privilegios para modificar una cuenta de rol igual o superior',
+      })
+    }
+
     const { rows: [user] } = await query(
       `UPDATE users SET is_active = NOT is_active WHERE id = $1
        RETURNING id, name, email, is_active`,
       [req.params.id]
     )
-    if (!user) return res.status(404).json({ error: 'Usuario no encontrado' })
     res.json(user)
   } catch (err) {
     next(err)

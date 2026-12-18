@@ -117,10 +117,6 @@ const login = async (req, res, next) => {
     const user = rows[0]
     const demoAccount = isDemoEmail(user.email)
 
-    if (!user.is_active) {
-      return res.status(403).json({ error: 'Cuenta suspendida. Contacte soporte.' })
-    }
-
     // Bloqueo temporal por fuerza bruta en cuentas reales (cuentas demo usan rate-limit por IP para evitar DoS a evaluadores)
     if (!demoAccount && user.locked_until && new Date(user.locked_until) > new Date()) {
       const minsLeft = Math.max(1, Math.ceil((new Date(user.locked_until) - Date.now()) / 60000))
@@ -129,6 +125,7 @@ const login = async (req, res, next) => {
       })
     }
 
+    // Verificar contraseña ANTES de revisar is_active para evitar enumeración de cuentas suspendidas
     const match = await bcrypt.compare(password, user.password_hash)
     if (!match) {
       if (!demoAccount) {
@@ -150,6 +147,17 @@ const login = async (req, res, next) => {
         description: 'Contraseña incorrecta',
       })
       return res.status(401).json({ error: 'Credenciales incorrectas' })
+    }
+
+    if (!user.is_active) {
+      await logAuthEvent(req, {
+        userId: user.id,
+        userName: user.name,
+        userRole: user.role,
+        action: 'ACCESS_DENIED',
+        description: 'Intento de acceso a cuenta suspendida',
+      })
+      return res.status(403).json({ error: 'Cuenta suspendida. Contacte soporte.' })
     }
 
     await query(
