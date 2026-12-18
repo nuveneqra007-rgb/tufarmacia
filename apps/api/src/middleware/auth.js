@@ -53,6 +53,17 @@ const requireAdmin = (req, res, next) => {
   next()
 }
 
+// Requiere uno de los roles explícitos permitidos (separación RBAC granular)
+const requireRole = (...allowedRoles) => {
+  const roleSet = new Set(allowedRoles)
+  return (req, res, next) => {
+    if (!roleSet.has(req.user?.role)) {
+      return res.status(403).json({ error: 'Acceso denegado: privilegios insuficientes para esta operación' })
+    }
+    next()
+  }
+}
+
 // Valida parámetros UUID antes de tocar PostgreSQL (evita errores 22P02)
 const validateUuidParam = (paramName = 'id') => (req, res, next) => {
   const value = req.params?.[paramName]
@@ -84,6 +95,7 @@ const optionalAuth = async (req, res, next) => {
 module.exports = {
   authenticate,
   requireAdmin,
+  requireRole,
   optionalAuth,
   validateUuidParam,
   isStaffRole,

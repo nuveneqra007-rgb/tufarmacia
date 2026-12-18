@@ -43,6 +43,31 @@ const maskPhone = (phone) => {
   return `***-***-${digits.slice(-4)}`
 }
 
+const maskName = (name) => {
+  if (!name || typeof name !== 'string') return 'Cliente protegido'
+  const trimmed = name.trim()
+  if (!trimmed) return 'Cliente protegido'
+  return `${trimmed[0]}***`
+}
+
+// Enmascara integralmente pedidos de clientes reales cuando los visualiza la cuenta demo admin
+const maskOrderForDemo = (order) => {
+  if (!order || isDemoEmail(order.user_email)) return order
+  return {
+    ...order,
+    user_name: maskName(order.user_name),
+    user_email: maskEmail(order.user_email),
+    delivery_name: maskName(order.delivery_name),
+    delivery_phone: maskPhone(order.delivery_phone),
+    delivery_address: 'Dirección protegida (modo demo)',
+    delivery_city: 'Protegido',
+    delivery_sector: 'Protegido',
+    ...(order.delivery_province !== undefined ? { delivery_province: 'Protegido' } : {}),
+    notes: order.notes ? 'Nota protegida (modo demo)' : null,
+    ...(order.internal_notes !== undefined ? { internal_notes: null } : {}),
+  }
+}
+
 module.exports = {
   DEMO_EMAIL_SET,
   isDemoEmail,
@@ -50,4 +75,5 @@ module.exports = {
   blockDemoMutation,
   maskEmail,
   maskPhone,
+  maskOrderForDemo,
 }

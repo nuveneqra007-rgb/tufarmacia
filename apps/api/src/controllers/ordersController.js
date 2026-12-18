@@ -2,7 +2,7 @@ const crypto = require('crypto')
 const { query, withTransaction } = require('../config/db')
 const { recordMovement } = require('./inventoryController')
 const { isStaffRole, UUID_RE } = require('../middleware/auth')
-const { isDemoUser, isDemoEmail, maskEmail, maskPhone } = require('../middleware/demoGuard')
+const { isDemoUser, isDemoEmail, maskOrderForDemo } = require('../middleware/demoGuard')
 
 const TAX_RATE = 0.18 // ITBIS República Dominicana
 const ALLOWED_PAYMENT_METHODS = new Set(['card', 'cash', 'transfer'])
@@ -255,8 +255,8 @@ const getOrder = async (req, res, next) => {
       [req.params.id]
     )
 
-    const maskedOrder = isDemoUser(req.user) && !isDemoEmail(order.user_email)
-      ? { ...order, user_email: maskEmail(order.user_email), delivery_phone: maskPhone(order.delivery_phone) }
+    const maskedOrder = isDemoUser(req.user)
+      ? maskOrderForDemo(order)
       : order
 
     res.json({ ...maskedOrder, items })
@@ -300,20 +300,22 @@ const getAllOrders = async (req, res, next) => {
 
     const demoViewer = isDemoUser(req.user)
     const safeOrders = demoViewer
-      ? orders.map(o => (isDemoEmail(o.user_email)
-        ? o
-        : {
-            ...o,
-            user_email: maskEmail(o.user_email),
-            delivery_phone: maskPhone(o.delivery_phone),
-            delivery_address: 'Dirección protegida (modo demo)',
-          }))
+      ? orders.map(o => maskOrderForDemo(o))
       : orders
 
     res.json({ data: safeOrders, total: parseInt(count, 10), page })
   } catch (err) {
     next(err)
   }
+}
+
+// Máquina de estados estricta para evitar inflación de stock por cancelaciones repetidas
+const ALLOWED_STATUS_TRANSITIONS = {
+  Pendiente:  new Set(['Confirmado', 'Enviado', 'Entregado', 'Cancelado']),
+  Confirmado: new Set(['Enviado', 'Entregado', 'Cancelado']),
+  Enviado:    new Set(['Entregado']),
+  Entregado:  new Set([]),
+  Cancelado:  new Set([]),
 }
 
 // ── PATCH /api/admin/orders/:id/status  (admin) ───────────────────────────────
@@ -326,33 +328,52 @@ const updateOrderStatus = async (req, res, next) => {
       return res.status(400).json({ error: `Estado inválido. Opciones: ${validStatuses.join(', ')}` })
     }
 
-    // En modo demo admin, solo permitir cambiar estado de órdenes generadas por cuentas demo
-    if (isDemoUser(req.user)) {
-      const { rows: [ownerRow] } = await query(
-        `SELECT u.email FROM orders o JOIN users u ON u.id = o.user_id WHERE o.id = $1`,
+    const updatedOrder = await withTransaction(async (client) => {
+      // Bloquear fila de orden con FOR UPDATE para garantizar atomicidad e idempotencia
+      const { rows: [current] } = await client.query(
+        `SELECT o.*, u.email AS user_email
+         FROM orders o
+         JOIN users u ON u.id = o.user_id
+         WHERE o.id = $1
+         FOR UPDATE OF o`,
         [req.params.id]
       )
-      if (!ownerRow) return res.status(404).json({ error: 'Pedido no encontrado' })
-      if (!isDemoEmail(ownerRow.email)) {
-        return res.status(403).json({
-          code: 'DEMO_SANDBOX_PROTECTED',
-          error: 'Entorno demo controlado: solo puedes cambiar el estado de pedidos de prueba demo.',
-        })
+      if (!current) {
+        throw Object.assign(new Error('Pedido no encontrado'), { status: 404 })
       }
-    }
 
-    const { rows: [order] } = await query(
-      `UPDATE orders SET status = $1 WHERE id = $2 RETURNING *`,
-      [status, req.params.id]
-    )
-    if (!order) return res.status(404).json({ error: 'Pedido no encontrado' })
+      // En modo demo admin, solo permitir cambiar estado de órdenes generadas por cuentas demo
+      if (isDemoUser(req.user) && !isDemoEmail(current.user_email)) {
+        throw Object.assign(
+          new Error('Entorno demo controlado: solo puedes cambiar el estado de pedidos de prueba demo.'),
+          { status: 403, code: 'DEMO_SANDBOX_PROTECTED' }
+        )
+      }
 
-    if (status === 'Cancelado') {
-      const { rows: items } = await query(
-        `SELECT product_id, quantity FROM order_items WHERE order_id = $1`,
-        [order.id]
+      // Idempotencia: si ya está en el estado solicitado, no re-ejecutar movimientos de stock
+      if (current.status === status) {
+        return current
+      }
+
+      const allowedNext = ALLOWED_STATUS_TRANSITIONS[current.status] || new Set()
+      if (!allowedNext.has(status)) {
+        throw Object.assign(
+          new Error(`Transición de estado no permitida: ${current.status} → ${status}`),
+          { status: 409, code: 'INVALID_STATUS_TRANSITION' }
+        )
+      }
+
+      const { rows: [order] } = await client.query(
+        `UPDATE orders SET status = $1 WHERE id = $2 RETURNING *`,
+        [status, req.params.id]
       )
-      await withTransaction(async (client) => {
+
+      // Devolver stock exactamente una vez dentro de la misma transacción atómica
+      if (status === 'Cancelado') {
+        const { rows: items } = await client.query(
+          `SELECT product_id, quantity FROM order_items WHERE order_id = $1`,
+          [order.id]
+        )
         for (const item of items) {
           await recordMovement(client, {
             productId:   item.product_id,
@@ -363,18 +384,12 @@ const updateOrderStatus = async (req, res, next) => {
             createdBy:   req.user.id,
           })
         }
-      })
-    }
+      }
 
-    if (status === 'Confirmado') {
-      await query(
-        `UPDATE payments SET status = 'paid', processed_at = NOW()
-         WHERE order_id = $1 AND method != 'card'`,
-        [order.id]
-      )
-    }
+      return order
+    })
 
-    res.json(order)
+    res.json(updatedOrder)
   } catch (err) {
     next(err)
   }

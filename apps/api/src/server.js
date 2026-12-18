@@ -95,6 +95,9 @@ app.get('/health', async (req, res) => {
   }
 
   const healthy = dbStatus === 'ok'
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(healthy ? 200 : 503).json({ status: healthy ? 'ok' : 'degraded' })
+  }
   res.status(healthy ? 200 : 503).json({
     status: healthy ? 'ok' : 'degraded',
     service: 'TuFarmacia API',

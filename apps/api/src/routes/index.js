@@ -1,6 +1,6 @@
 const express    = require('express')
 const rateLimit  = require('express-rate-limit')
-const { authenticate, requireAdmin, optionalAuth, validateUuidParam } = require('../middleware/auth')
+const { authenticate, requireAdmin, requireRole, optionalAuth, validateUuidParam } = require('../middleware/auth')
 const { blockDemoMutation, isDemoUser } = require('../middleware/demoGuard')
 
 const { register, login, me, updateMe, changePassword, registerValidations, loginValidations } = require('../controllers/authController')
@@ -79,19 +79,19 @@ router.patch('/notifications/:id/read',     authenticate, validateUuidParam('id'
 // ADMIN — stats & dashboard
 router.get('/admin/stats', authenticate, requireAdmin, getAdminStats)
 
-// ADMIN — products CRUD (protegido contra vandalismo en entorno demo controlado)
-router.post(  '/products',     authenticate, requireAdmin, writeLimiter, blockDemoMutation('crear productos en el catálogo'), productValidations, createProduct)
-router.put(   '/products/:id', authenticate, requireAdmin, writeLimiter, validateUuidParam('id'), blockDemoMutation('modificar ficha o precio del catálogo'), productValidations, updateProduct)
-router.delete('/products/:id', authenticate, requireAdmin, writeLimiter, validateUuidParam('id'), blockDemoMutation('eliminar productos del catálogo'), deleteProduct)
+// ADMIN — products CRUD (solo admin/super_admin + protegido contra vandalismo en entorno demo)
+router.post(  '/products',     authenticate, requireRole('admin', 'super_admin'), writeLimiter, blockDemoMutation('crear productos en el catálogo'), productValidations, createProduct)
+router.put(   '/products/:id', authenticate, requireRole('admin', 'super_admin'), writeLimiter, validateUuidParam('id'), blockDemoMutation('modificar ficha o precio del catálogo'), productValidations, updateProduct)
+router.delete('/products/:id', authenticate, requireRole('admin', 'super_admin'), writeLimiter, validateUuidParam('id'), blockDemoMutation('eliminar productos del catálogo'), deleteProduct)
 
 // ADMIN — orders
 router.get(  '/admin/orders',              authenticate, requireAdmin, getAllOrders)
 router.patch('/admin/orders/:id/status',   authenticate, requireAdmin, writeLimiter, validateUuidParam('id'), updateOrderStatus)
 router.get(  '/admin/orders/:id/invoice',  authenticate, requireAdmin, validateUuidParam('id'), downloadInvoice)
 
-// ADMIN — users (suspensión bloqueada en entorno demo)
-router.get(  '/admin/users',              authenticate, requireAdmin, getUsers)
-router.patch('/admin/users/:id/toggle',   authenticate, requireAdmin, writeLimiter, validateUuidParam('id'), blockDemoMutation('suspender o reactivar usuarios'), toggleUserStatus)
+// ADMIN — users (solo admin/super_admin + suspensión bloqueada en entorno demo)
+router.get(  '/admin/users',              authenticate, requireRole('admin', 'super_admin'), getUsers)
+router.patch('/admin/users/:id/toggle',   authenticate, requireRole('admin', 'super_admin'), writeLimiter, validateUuidParam('id'), blockDemoMutation('suspender o reactivar usuarios'), toggleUserStatus)
 
 // ADMIN — inventario (reposición y ajuste acotados en modo demo dentro del controller)
 router.get( '/admin/inventory/summary',   authenticate, requireAdmin, getInventorySummary)
