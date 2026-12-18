@@ -29,6 +29,7 @@ const configuredOrigins = (process.env.FRONTEND_URL || '')
 
 const allowedOrigins = new Set([
   ...configuredOrigins,
+  'https://tufarmacia.devs.surf',
   'https://tufarmacia-01.vercel.app',
   'http://localhost:3000',
   'http://localhost:5173',
