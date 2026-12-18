@@ -75,5 +75,6 @@ module.exports = {
   blockDemoMutation,
   maskEmail,
   maskPhone,
+  maskName,
   maskOrderForDemo,
 }

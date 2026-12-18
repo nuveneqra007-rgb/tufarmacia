@@ -93,11 +93,11 @@ router.get(  '/admin/orders/:id/invoice',  authenticate, requireAdmin, validateU
 router.get(  '/admin/users',              authenticate, requireRole('admin', 'super_admin'), getUsers)
 router.patch('/admin/users/:id/toggle',   authenticate, requireRole('admin', 'super_admin'), writeLimiter, validateUuidParam('id'), blockDemoMutation('suspender o reactivar usuarios'), toggleUserStatus)
 
-// ADMIN — inventario (reposición y ajuste acotados en modo demo dentro del controller)
+// ADMIN — inventario (escritura restringida a admin/super_admin y protegida en entorno demo)
 router.get( '/admin/inventory/summary',   authenticate, requireAdmin, getInventorySummary)
 router.get( '/admin/inventory/movements', authenticate, requireAdmin, getMovements)
 router.get( '/admin/inventory/alerts',    authenticate, requireAdmin, getStockAlerts)
-router.post('/admin/inventory/restock',   authenticate, requireAdmin, writeLimiter, restockProduct)
-router.post('/admin/inventory/adjust',    authenticate, requireAdmin, writeLimiter, adjustInventory)
+router.post('/admin/inventory/restock',   authenticate, requireRole('admin', 'super_admin'), writeLimiter, blockDemoMutation('reponer stock del inventario'), restockProduct)
+router.post('/admin/inventory/adjust',    authenticate, requireRole('admin', 'super_admin'), writeLimiter, blockDemoMutation('ajustar stock del inventario'), adjustInventory)
 
 module.exports = router

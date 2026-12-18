@@ -1,5 +1,5 @@
 const { query } = require('../config/db')
-const { isDemoUser, isDemoEmail, maskEmail, maskPhone } = require('../middleware/demoGuard')
+const { isDemoUser, isDemoEmail, maskEmail, maskPhone, maskName } = require('../middleware/demoGuard')
 
 // ── GET /api/admin/users ──────────────────────────────────────────────────────
 const getUsers = async (req, res, next) => {
@@ -42,7 +42,7 @@ const getUsers = async (req, res, next) => {
     const safeRows = demoViewer
       ? rows.map(u => (isDemoEmail(u.email)
         ? u
-        : { ...u, email: maskEmail(u.email), phone: maskPhone(u.phone) }))
+        : { ...u, name: maskName(u.name), email: maskEmail(u.email), phone: maskPhone(u.phone) }))
       : rows
 
     res.json({ data: safeRows, total: parseInt(count, 10), page: safePage })
