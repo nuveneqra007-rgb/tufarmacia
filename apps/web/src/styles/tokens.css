@@ -1,76 +1,74 @@
 /* ==========================================================================
-   TuFarmacia — Sistema de Diseño Clínico Sobrio
-   Presupuesto cromático estricto 60 / 30 / 10 con contraste WCAG AA/AAA.
+   TuFarmacia — Sistema de Diseño Clínico Editorial
+   Alabastro cálido (#F8F7F3) · Verde bosque clínico (#102A21) · Bordes 1px.
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-
 :root {
-  /* ── Superficies Clínicas Neutras (60% / 30%) ────────────────────────── */
-  --surface-canvas:             #F7F9F8;
-  --surface-canvas-translucent: rgba(247, 249, 248, 0.94);
+  /* ── Superficies Clínicas Cálidas (60% / 30%) ────────────────────────── */
+  --surface-canvas:             #F8F7F3;
+  --surface-canvas-translucent: rgba(248, 247, 243, 0.94);
   --surface-card:               #FFFFFF;
-  --surface-well:               #EFF3F1;
-  --surface-well-strong:        #E2E8E5;
-  --surface-cypress:            #0F172A;
-  --surface-cypress-hover:      #1E293B;
-  --surface-cypress-active:     #334155;
-  --surface-cypress-soft:       #1E293B;
-  --surface-backdrop:           rgba(15, 23, 42, 0.44);
-  --hero-glass:                 rgba(255, 255, 255, 0.92);
+  --surface-well:               #F2F0E9;
+  --surface-well-strong:        #ECE9E1;
+  --surface-cypress:            #102A21;
+  --surface-cypress-hover:      #183C30;
+  --surface-cypress-active:     #204D3E;
+  --surface-cypress-soft:       #183C30;
+  --surface-backdrop:           rgba(21, 26, 23, 0.44);
+  --hero-glass:                 rgba(255, 255, 255, 0.94);
   --hero-glass-hover:           #FFFFFF;
-  --hero-glass-border:          #CBD5D0;
-  --hero-glass-border-strong:   #0A5C46;
+  --hero-glass-border:          #D1CEC3;
+  --hero-glass-border-strong:   #102A21;
   --hero-scrim-desktop:         none;
   --hero-scrim-mobile:          none;
 
   /* ── Tintas y Jerarquía Tipográfica (WCAG AA >= 4.5:1 / AAA >= 7:1) ──── */
-  --ink-primary:                #0F172A;
-  --ink-secondary:              #334155;
-  --ink-tertiary:               #475569;
-  --ink-muted:                  #64748B;
-  --ink-disabled:               #94A3B8;
-  --ink-on-dark:                #F8FAFC;
-  --ink-on-dark-muted:          #CBD5E1;
+  --ink-primary:                #151A17;
+  --ink-secondary:              #353E39;
+  --ink-tertiary:               #4B544F;
+  --ink-muted:                  #727B76;
+  --ink-disabled:               #9AA29D;
+  --ink-on-dark:                #F8F7F3;
+  --ink-on-dark-muted:          #C9D1CC;
   --ink-on-accent:              #FFFFFF;
 
-  /* ── Verde Clínico Profundo (10% — Identidad de Marca) ───────────────── */
-  --accent:                     #0A5C46;
-  --accent-dark:                #074434;
-  --accent-darker:              #053327;
-  --accent-tint:                #ECFDF5;
-  --accent-border:              rgba(10, 92, 70, 0.28);
-  --accent-ring:                rgba(10, 92, 70, 0.16);
+  /* ── Verde Bosque Clínico Profundo (10% — Identidad de Marca) ────────── */
+  --accent:                     #102A21;
+  --accent-dark:                #0A1D16;
+  --accent-darker:              #06130E;
+  --accent-tint:                #EEF5F1;
+  --accent-border:              rgba(16, 42, 33, 0.24);
+  --accent-ring:                rgba(16, 42, 33, 0.14);
 
   /* ── Semántica Clínica (Receta Rx y Estados Operativos Reales) ───────── */
-  --status-verified:            #0A5C46;
-  --status-verified-bg:         #ECFDF5;
-  --status-verified-border:     #A7F3D0;
+  --status-verified:            #1F5E3B;
+  --status-verified-bg:         #EEF6F1;
+  --status-verified-border:     #C5E1D0;
 
-  --status-rx:                  #1D4ED8;
-  --status-rx-dark:             #1D4ED8;
-  --status-rx-bg:               #EFF6FF;
-  --status-rx-border:           #BFDBFE;
+  --status-rx:                  #9A5B13;
+  --status-rx-dark:             #7C470D;
+  --status-rx-bg:               #FBF4E9;
+  --status-rx-border:           #EED6B5;
 
-  --status-warn:                #9A3412;
-  --status-warn-bg:             #FFF7ED;
-  --status-warn-border:         #FED7AA;
+  --status-warn:                #9A5B13;
+  --status-warn-bg:             #FBF4E9;
+  --status-warn-border:         #EED6B5;
 
-  --status-crit:                #991B1B;
-  --status-crit-bg:             #FEF2F2;
-  --status-crit-border:         #FECACA;
-  --status-crit-ring:           rgba(153, 27, 27, 0.14);
+  --status-crit:                #9B2C2C;
+  --status-crit-bg:             #FDF2F2;
+  --status-crit-border:         #F4C7C7;
+  --status-crit-ring:           rgba(155, 44, 44, 0.14);
 
   /* ── Bordes Nítidos 1px y Sombras Mínimas ────────────────────────────── */
-  --border-subtle:              #E2E8E5;
-  --border-strong:              #CBD5D0;
-  --border-on-dark:             rgba(248, 250, 252, 0.16);
+  --border-subtle:              #E3E1D8;
+  --border-strong:              #D1CEC3;
+  --border-on-dark:             rgba(248, 247, 243, 0.16);
 
-  --shadow-xs:                  0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow:                     0 1px 3px rgba(15, 23, 42, 0.06);
-  --shadow-md:                  0 4px 12px rgba(15, 23, 42, 0.06);
-  --shadow-lg:                  0 10px 24px rgba(15, 23, 42, 0.08);
-  --shadow-xl:                  0 16px 36px rgba(15, 23, 42, 0.12);
+  --shadow-xs:                  0 1px 2px rgba(21, 26, 23, 0.03);
+  --shadow:                     0 1px 3px rgba(21, 26, 23, 0.05);
+  --shadow-md:                  0 4px 12px rgba(21, 26, 23, 0.06);
+  --shadow-lg:                  0 10px 24px rgba(21, 26, 23, 0.08);
+  --shadow-xl:                  0 16px 36px rgba(21, 26, 23, 0.12);
 
   /* ── Escala de Espaciado ─────────────────────────────────────────────── */
   --space-1:                    4px;
@@ -90,11 +88,11 @@
   --r-lg:                       12px;
   --r-xl:                       16px;
 
-  /* ── Tipografía Clínica (Plus Jakarta Sans + JetBrains Mono Técnico) ─── */
+  /* ── Tipografía Editorial Clínica ────────────────────────────────────── */
+  --font-serif:                 'Instrument Serif', Georgia, 'Times New Roman', serif;
   --font-display:               'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif:                 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-body:                  'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono:                  'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-mono:                  'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
   /* ── Movimiento Físico ───────────────────────────────────────────────── */
   --ease:                       cubic-bezier(0.2, 0, 0, 1);

@@ -26,17 +26,17 @@
   border-color: var(--border-subtle);
 }
 
-/* 1. Imagen clínica limpia 4:3 */
+/* 1. Escenario neutro cálido 4:3 */
 .imgWrap {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
   border-radius: var(--r-sm);
   overflow: hidden;
-  margin-bottom: 12px;
-  background: var(--surface-canvas);
+  margin-bottom: 14px;
+  background: var(--surface-well-strong);
   border: none;
-  padding: 16px;
+  padding: 14px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -96,13 +96,38 @@
   margin-bottom: 14px;
 }
 
+.metaLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
 .category {
-  font-size: 0.71875rem; /* 11.5px */
+  font-size: 0.75rem;
   font-weight: 500;
   color: var(--ink-muted);
-  margin-bottom: 4px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.metaDot {
+  color: var(--border-strong);
+  font-size: 0.75rem;
+}
+
+.metaRx {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--status-rx);
+  white-space: nowrap;
+}
+
+.metaOtc {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--accent);
   white-space: nowrap;
 }
 
@@ -163,45 +188,34 @@
 }
 
 .price {
-  font-family: var(--font-body);
-  font-size: 1.0625rem; /* 17px */
-  font-weight: 700;
-  color: var(--ink-primary);
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-.availability {
-  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
   font-weight: 500;
+  color: var(--ink-primary);
+  letter-spacing: -0.01em;
   line-height: 1.2;
-}
-.availabilityOk {
-  color: var(--accent);
-}
-.availabilityOut {
-  color: var(--status-crit);
 }
 
 .addBtn {
-  min-height: 40px;
-  padding: 0 16px;
-  border-radius: 6px;
-  background: var(--accent);
-  color: var(--ink-on-accent);
-  border: 1px solid var(--accent);
-  font-size: 0.84rem;
-  font-weight: 600;
+  min-height: 34px;
+  padding: 0 13px;
+  border-radius: 5px;
+  background: var(--surface-canvas);
+  color: var(--accent);
+  border: 1px solid var(--border-strong);
+  font-size: 0.8125rem;
+  font-weight: 500;
   white-space: nowrap;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background 150ms var(--ease), border-color 150ms var(--ease);
+  transition: background 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
 }
 .addBtn:hover:not(:disabled) {
-  background: var(--accent-dark);
-  border-color: var(--accent-dark);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink-on-accent);
 }
 .addBtn:disabled {
   background: var(--surface-well);

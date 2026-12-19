@@ -1,6 +1,8 @@
-/* ── NAVBAR CLÍNICA SOBRIA ───────────────────────────────────────────────── */
+/* ── NAVBAR CLÍNICA EDITORIAL ────────────────────────────────────────────── */
 .navbar {
-  background: var(--surface-card);
+  background: var(--surface-canvas-translucent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border-subtle);
   position: sticky;
   top: 0;
@@ -15,7 +17,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-8);
-  height: 64px;
+  height: 70px;
 }
 
 /* Marca */
@@ -28,22 +30,36 @@
   min-width: 0;
 }
 .logoMark {
-  width: 30px;
-  height: 30px;
-  border-radius: var(--r-sm);
-  background: var(--accent);
-  color: var(--ink-on-accent);
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--accent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
+.logoStack {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1;
+  gap: 2px;
+}
 .logoText {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.05rem;
-  color: var(--ink-primary);
-  letter-spacing: -0.02em;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.5rem;
+  color: var(--accent);
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+}
+.logoSub {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
 }
 
 /* Enlaces centrales */
@@ -59,7 +75,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 64px;
+  height: 70px;
   padding: 0 2px;
   font-size: 0.875rem;
   font-weight: 500;

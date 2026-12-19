@@ -22,13 +22,8 @@ export default function ProductCard({ product, animDelay = 0 }) {
   const imageSrc = product.image || resolveProductImage(product, products)
   const showImage = Boolean(imageSrc) && failedSrc !== imageSrc
 
-  // Badge discreto SOLO si requiere Receta Rx o está Agotado; cero badges en venta libre disponible
-  let statusTag = null
-  if (outOfStock) {
-    statusTag = { label: 'Agotado', cls: styles.tagCrit }
-  } else if (product.requiresPrescription) {
-    statusTag = { label: 'Receta Rx', cls: styles.tagRx }
-  }
+  // Etiqueta sobre imagen SOLO si está agotado; Rx / Venta libre va en la línea clínica debajo del título
+  const statusTag = outOfStock ? { label: 'Agotado', cls: styles.tagCrit } : null
 
   const handleAdd = (e) => {
     e.stopPropagation()
@@ -73,10 +68,8 @@ export default function ProductCard({ product, animDelay = 0 }) {
         )}
       </button>
 
-      {/* 2. Identidad clínica (categoría, nombre, DCI en 1 línea) */}
+      {/* 2. Identidad clínica (nombre, categoría · Rx/Venta libre, DCI) */}
       <div className={styles.identity}>
-        <span className={styles.category}>{product.cat}</span>
-
         <h3 className={styles.name}>
           <button
             type="button"
@@ -86,6 +79,14 @@ export default function ProductCard({ product, animDelay = 0 }) {
             {product.name}
           </button>
         </h3>
+
+        <div className={styles.metaLine}>
+          <span className={styles.category}>{product.cat}</span>
+          <span className={styles.metaDot} aria-hidden="true">·</span>
+          <span className={product.requiresPrescription ? styles.metaRx : styles.metaOtc}>
+            {product.requiresPrescription ? 'Requiere receta Rx' : 'Venta libre'}
+          </span>
+        </div>
 
         {product.activeIngredient && (
           <p className={styles.dci} title={product.activeIngredient}>
@@ -97,11 +98,8 @@ export default function ProductCard({ product, animDelay = 0 }) {
       {/* 3. Pie de precio y acción */}
       <div className={styles.footer}>
         <div className={styles.priceCol}>
-          <div className={`${styles.price} tabular-nums`}>
+          <div className={`${styles.price} mono tabular-nums`}>
             RD${priceFormatter.format(Number(product.price) || 0)}
-          </div>
-          <div className={`${styles.availability} ${outOfStock ? styles.availabilityOut : styles.availabilityOk}`}>
-            {outOfStock ? 'Agotado' : 'Disponible'}
           </div>
         </div>
 
@@ -115,7 +113,7 @@ export default function ProductCard({ product, animDelay = 0 }) {
             >
               <IconMinus size={14} />
             </button>
-            <span className={`${styles.qtyNum} tabular-nums`} aria-live="polite">
+            <span className={`${styles.qtyNum} mono tabular-nums`} aria-live="polite">
               {inCart}
             </span>
             <button
@@ -136,7 +134,7 @@ export default function ProductCard({ product, animDelay = 0 }) {
             disabled={outOfStock || atMax}
             aria-label={outOfStock ? `${product.name} agotado` : `Agregar ${product.name} al carrito`}
           >
-            {outOfStock ? 'Agotado' : 'Agregar'}
+            {outOfStock ? 'Agotado' : '+ Agregar'}
           </button>
         )}
       </div>

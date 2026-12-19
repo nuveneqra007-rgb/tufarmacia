@@ -60,12 +60,15 @@ export default function Navbar() {
   return (
     <header className={styles.navbar} ref={menuRef}>
       <div className={styles.inner}>
-        {/* Logotipo limpio TuFarmacia */}
+        {/* Logotipo clínico editorial TuFarmacia */}
         <NavLink to="/" className={styles.logo} onClick={closeMenu}>
-          <span className={styles.logoMark}>
-            <IconCrossBrand size={15} />
+          <span className={styles.logoMark} aria-hidden="true">
+            <IconCrossBrand size={16} />
           </span>
-          <span className={styles.logoText}>TuFarmacia</span>
+          <span className={styles.logoStack}>
+            <span className={styles.logoText}>TuFarmacia</span>
+            <span className={styles.logoSub}>BOTICA CLÍNICA</span>
+          </span>
         </NavLink>
 
         {/* Navegación principal */}

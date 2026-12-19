@@ -8,16 +8,17 @@ import {
   IconSearch,
   IconX,
   IconArrowRight,
-  IconShield,
-  IconTruck,
-  IconFileText,
-  IconStethoscope,
   IconAlert,
 } from '../components/Icons.jsx'
 import styles from './Home.module.css'
 
-const QUICK_CATEGORIES = ['Analgésicos', 'Antibióticos', 'Vitaminas']
 const SKELETON_SLOTS = [0, 1, 2, 3, 4, 5, 6, 7]
+const TRUST_PILLARS = [
+  '01 // Control FEFO · Caducidad estricta',
+  '02 // Validación Rx · Regente colegiado',
+  '03 // Despacho 1-3h · Cadena de frío',
+  '04 // Facturación NCF · Fiscal dominicano',
+]
 
 export default function Home() {
   const { products, loadingProducts, productsError, refreshProducts } = useApp()
@@ -51,16 +52,9 @@ export default function Home() {
     catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  const handleQuickCategory = (cat) => {
-    setOnlyRx(false)
-    setActiveCat(prev => (prev === cat ? 'Todos' : cat))
-    catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
   const handleQuickRx = () => {
     setActiveCat('Todos')
     setOnlyRx(prev => !prev)
-    catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   const resetFilters = () => {
@@ -71,110 +65,64 @@ export default function Home() {
 
   return (
     <div>
-      {/* ── CABECERA OPERATIVA COMPACTA (SIN FOTOS IA NI MANIFIESTOS 01-04) ─── */}
+      {/* ── HERO EDITORIAL CLÍNICO (BUSCADOR DIRECTO + CERO RELLENO) ────────── */}
       <section className={styles.hero}>
         <div className={styles.heroInner}>
-          <div className={styles.heroMain}>
-            <h1 className={styles.heroTitle}>
-              Farmacia clínica digital en Santo Domingo
-            </h1>
-            <p className={styles.heroSubtitle}>
-              Busca por nombre comercial o principio activo (DCI). Despacho certificado y validación de recetas Rx.
-            </p>
+          <p className={styles.heroEyebrow}>
+            BOTICA CLÍNICA · REGENCIA COLEGIADA · SANTO DOMINGO
+          </p>
 
-            {/* Buscador clínico prominente */}
-            <form className={styles.heroSearchForm} onSubmit={handleHeroSearchSubmit} role="search">
-              <span className={styles.searchIcon} aria-hidden="true">
-                <IconSearch size={18} />
-              </span>
-              <input
-                type="search"
-                placeholder="Buscar medicamento o principio activo (DCI)..."
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                aria-label="Buscar medicamento por nombre comercial o principio activo"
-                className={styles.heroSearchInput}
-              />
-              {search && (
-                <button
-                  type="button"
-                  className={styles.clearSearchBtn}
-                  onClick={() => setSearch('')}
-                  aria-label="Limpiar búsqueda"
-                >
-                  <IconX size={15} />
-                </button>
-              )}
-              <button type="submit" className={styles.heroSearchBtn}>
-                Buscar
-              </button>
-            </form>
+          <h1 className={styles.heroTitle}>
+            Farmacia clínica digital
+            <span className={styles.heroTitleItalic}>de alta precisión</span>
+          </h1>
 
-            {/* Chips rápidos terapéuticos + Receta Rx */}
-            <div className={styles.quickRow} role="group" aria-label="Accesos rápidos de búsqueda">
-              {QUICK_CATEGORIES.filter(c => CATEGORIES.includes(c)).map(cat => {
-                const isActive = activeCat === cat && !onlyRx
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    aria-pressed={isActive}
-                    className={`${styles.quickChip} ${isActive ? styles.quickChipActive : ''}`}
-                    onClick={() => handleQuickCategory(cat)}
-                  >
-                    {cat}
-                  </button>
-                )
-              })}
+          <p className={styles.heroSubtitle}>
+            Dispensación certificada por lote (FEFO), validación de recetas Rx y despacho inmediato.
+          </p>
+
+          {/* Buscador clínico centrado */}
+          <form className={styles.heroSearchForm} onSubmit={handleHeroSearchSubmit} role="search">
+            <span className={styles.searchIcon} aria-hidden="true">
+              <IconSearch size={17} />
+            </span>
+            <input
+              type="search"
+              placeholder="Buscar medicamento, principio activo (DCI) o SKU..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              aria-label="Buscar medicamento por nombre comercial, principio activo o SKU"
+              className={styles.heroSearchInput}
+            />
+            {search && (
               <button
                 type="button"
-                aria-pressed={onlyRx}
-                className={`${styles.quickChip} ${styles.quickChipRx} ${onlyRx ? styles.quickChipRxActive : ''}`}
-                onClick={handleQuickRx}
+                className={styles.clearSearchBtn}
+                onClick={() => setSearch('')}
+                aria-label="Limpiar búsqueda"
               >
-                Receta Rx
+                <IconX size={15} />
               </button>
-            </div>
-
-            {/* Barra de confianza sobria de una sola línea */}
-            <div className={styles.trustBar}>
-              <span className={styles.trustItem}>
-                <IconTruck size={14} />
-                <span>Despacho en Santo Domingo</span>
-              </span>
-              <span className={styles.trustDot} aria-hidden="true">·</span>
-              <span className={styles.trustItem}>
-                <IconShield size={14} />
-                <span>Validación Rx colegiada</span>
-              </span>
-              <span className={styles.trustDot} aria-hidden="true">·</span>
-              <span className={styles.trustItem}>
-                <IconFileText size={14} />
-                <span>Facturación con NCF</span>
-              </span>
-            </div>
-          </div>
-
-          {/* Panel lateral sobrio de orientación clínica (layout limpio 2 columnas sin retratos IA) */}
-          <aside className={styles.heroAside} aria-label="Orientación farmacéutica">
-            <div className={styles.asideHeader}>
-              <span className={styles.asideIcon}>
-                <IconStethoscope size={16} />
-              </span>
-              <span className={styles.asideTitle}>Orientación con regente Rx</span>
-            </div>
-            <p className={styles.asideText}>
-              Consulta equivalencias por principio activo (DCI), posología o requisitos para medicamentos con receta médica.
-            </p>
-            <Link to="/contact" className={styles.asideLink}>
-              <span>Consultar farmacéutico</span>
-              <IconArrowRight size={14} />
-            </Link>
-          </aside>
+            )}
+            <button type="submit" className={styles.heroSearchBtn}>
+              Buscar
+            </button>
+          </form>
         </div>
       </section>
 
-      {/* ── CATÁLOGO DESTACADO (VISIBLE ABOVE THE FOLD) ─────────────────────── */}
+      {/* ── FRANJA TÉCNICA DE CONFIANZA (LÍNEAS FINAS 1PX) ──────────────────── */}
+      <div className={styles.trustStrip} role="region" aria-label="Garantías clínicas">
+        <div className={styles.trustStripInner}>
+          {TRUST_PILLARS.map(pillar => (
+            <span key={pillar} className={styles.trustPillar}>
+              {pillar}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* ── CATÁLOGO DESTACADO ──────────────────────────────────────────────── */}
       <div className={`page-wrapper ${styles.catalogSection}`} ref={catalogRef}>
         <div className={styles.sectionHeader}>
           <div>
@@ -205,7 +153,7 @@ export default function Home() {
           </div>
         )}
 
-        {/* Categorías en una sola fila deslizable horizontalmente en móvil */}
+        {/* Categorías planas + filtro Receta Rx */}
         <div className={styles.catTabsWrap}>
           <div className={styles.catTabs} role="group" aria-label="Filtrar catálogo por categoría">
             {CATEGORIES.map(cat => {
@@ -222,6 +170,14 @@ export default function Home() {
                 </button>
               )
             })}
+            <button
+              type="button"
+              aria-pressed={onlyRx}
+              className={`${styles.catTab} ${styles.catTabRx} ${onlyRx ? styles.catTabRxActive : ''}`}
+              onClick={handleQuickRx}
+            >
+              Receta Rx
+            </button>
           </div>
         </div>
 
