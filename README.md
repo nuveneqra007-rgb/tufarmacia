@@ -105,7 +105,7 @@ Ambas cuentas operan sobre el backend real en producción bajo un middleware de 
 
 | Capa | Tecnologías | Detalle de implementación |
 | :--- | :--- | :--- |
-| **Frontend (`apps/web`)** | React 18, Vite 5, React Router 6, CSS Modules, Chart.js | Sistema de diseño editorial clínico con tokens semánticos, soporte responsive (`360px` a `1440px`), ESLint estricto (`--max-warnings 0`) y adaptador dual (`VITE_API_URL` o respaldo local). |
+| **Frontend (`apps/web`)** | React 18, Vite 5, React Router 7, CSS Modules, Chart.js | Sistema de diseño editorial clínico (Figma) con tokens semánticos, soporte responsive (`360px` a `1440px`), ESLint estricto (`--max-warnings 0`), `npm audit --omit=dev` con `0` vulnerabilidades y adaptador dual (`VITE_API_URL` o respaldo local). |
 | **Backend (`apps/api`)** | Node.js, Express 4, `pg`, `bcryptjs`, `jsonwebtoken`, `helmet`, `cors`, `express-rate-limit`, `express-validator` | API REST modular con transacciones SQL (`withTransaction`), control FEFO en servidor, generación de facturas PDF y auditoría en base de datos. |
 | **Base de Datos** | PostgreSQL (Supabase) | 21 tablas relacionales (usuarios, productos, categorías, lotes, proveedores, órdenes, pagos, movimientos de inventario, alertas, `audit_log`, notificaciones), triggers automáticos y vistas de reportes. |
 | **Dominio Compartido (`packages/shared`)** | JavaScript ESM (`@tufarmacia/shared`), `node:test` | Contratos compartidos entre frontend y backend: jerarquía de roles clínicos, semáforo FEFO y pruebas unitarias automatizadas. |
